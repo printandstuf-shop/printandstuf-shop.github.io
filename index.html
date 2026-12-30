@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PS — Marketplace</title>
+  <title>PS — 3D & Print Studio</title>
 
-  <!-- Interactive Map (Free, no API key needed) -->
+  <!-- Interactive Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -17,7 +17,9 @@
     :root {
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.14);
       --bg: #f8fafc;
+      --hero-bg: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -28,20 +30,54 @@
       --radius: 14px;
     }
 
+    /* SEASONAL THEMES */
+    body[data-theme="winter"] {
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.16);
+      --bg: #eef7ff;
+      --hero-bg: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
+      --border: #bae6fd;
+    }
+    body[data-theme="summer"] {
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.16);
+      --bg: #fffbeb;
+      --hero-bg: linear-gradient(135deg, #fff7ed 0%, #fde68a 100%);
+      --border: #fed7aa;
+    }
+    body[data-theme="fall"] {
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: rgba(180, 83, 9, 0.16);
+      --bg: #fef6ee;
+      --hero-bg: linear-gradient(135deg, #fffaf0 0%, #fed7aa 100%);
+      --border: #fdba74;
+    }
+    body[data-theme="christmas"] {
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-soft: rgba(220, 38, 38, 0.15);
+      --bg: #f0fdf4;
+      --hero-bg: linear-gradient(135deg, #fef2f2 0%, #dcfce7 100%);
+      --border: #bbf7d0;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
+    body {
+      background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
     button { cursor: pointer; font-family: inherit; }
     input, textarea, select { font-family: inherit; }
 
-    /* Keyframe Animations */
+    /* Animations */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(18px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalPop {
       from { opacity: 0; transform: translateY(14px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -59,41 +95,80 @@
       from { opacity: 0; transform: translateY(20px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes fallDown {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Seasonal Particle Layer */
+    #seasonParticles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden;
+    }
+    .particle {
+      position: fixed; top: -10vh; user-select: none; pointer-events: none;
+      animation: fallDown linear infinite;
+    }
 
     /* Navbar */
     header {
       position: sticky; top: 0; z-index: 100;
       background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 12px 24px 0 24px;
+      transition: border-color 0.3s ease;
+    }
+    .header-top {
       display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      transition: box-shadow 0.25s ease;
+      padding-bottom: 12px;
     }
     .brand {
       display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 900;
-      color: var(--text); cursor: pointer; letter-spacing: -0.02em;
-      transition: transform 0.2s ease;
+      color: var(--text); cursor: pointer; letter-spacing: -0.02em; transition: transform 0.2s ease;
     }
     .brand:hover { transform: scale(1.03); }
     .brand-dot {
       width: 13px; height: 13px; border-radius: 50%; background: var(--accent);
-      display: inline-block; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
-      transition: background 0.3s ease;
+      display: inline-block; box-shadow: 0 0 0 4px var(--accent-soft); transition: background 0.3s ease;
     }
     .search-bar {
-      flex: 1; max-width: 480px; min-width: 200px;
+      flex: 1; max-width: 440px; min-width: 190px;
       display: flex; align-items: center; background: var(--bg);
       border: 1px solid var(--border); border-radius: 99px; padding: 7px 16px;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
     .search-bar:focus-within {
-      background: #fff; border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    .search-bar input {
-      border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem;
+    .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Main Category Tabs Bar */
+    .main-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none;
     }
-    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .main-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      padding: 10px 16px; border: none; background: none; font-weight: 700; font-size: 0.9rem;
+      color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Sub-filters (for 3D Models) */
+    .sub-pills {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      animation: fadeSlideUp 0.3s ease;
+    }
+    .pill {
+      padding: 7px 15px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 12px var(--accent-soft); }
 
     /* Buttons & Badges */
     .btn {
@@ -105,7 +180,7 @@
     .btn:hover { background: #f1f5f9; transform: translateY(-1px); }
     .btn:active { transform: scale(0.96); }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45); }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px -4px var(--accent-soft); }
     .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
     .btn-success:hover { filter: brightness(1.06); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
@@ -115,9 +190,8 @@
     .btn-sm { padding: 5px 11px; font-size: 0.8rem; border-radius: 8px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
-    .badge {
-      padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; display: inline-block;
-    }
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; display: inline-block; }
+    .badge-cat { background: var(--accent-soft); color: var(--accent); }
     .badge-pending { background: #fef3c7; color: #92400e; }
     .badge-accepted { background: #dcfce7; color: #166534; }
     .badge-rejected { background: #fee2e2; color: #991b1b; }
@@ -127,46 +201,81 @@
       animation: pulseBadge 1.8s infinite ease-in-out;
     }
 
-    /* Hero */
-    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    /* Container & Hero */
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; position: relative; z-index: 2; }
     .hero {
-      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      background: var(--hero-bg);
       border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 28px 32px; margin-bottom: 26px;
+      padding: 26px 30px; margin-bottom: 24px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: background 0.4s ease, border-color 0.3s ease;
     }
-    .hero h1 { font-size: 1.85rem; margin-bottom: 4px; letter-spacing: -0.02em; }
-    .hero p { color: var(--muted); font-size: 0.98rem; }
+    .hero h1 { font-size: 1.8rem; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 0.96rem; }
 
     /* Product Grid & Cards */
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 22px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column;
-      opacity: 0; animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0; animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
     .card:hover {
       transform: translateY(-6px);
       box-shadow: 0 18px 35px -12px rgba(15, 23, 42, 0.14);
-      border-color: #cbd5e1;
+      border-color: var(--accent);
     }
-    .card-img-wrap { overflow: hidden; height: 195px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
-    .card-img {
-      width: 100%; height: 100%; object-fit: cover;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .card-img-wrap { position: relative; overflow: hidden; height: 195px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
+    .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
     .card:hover .card-img { transform: scale(1.07); }
+    .card-cat-tag {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+      color: #fff; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+    }
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .card-title { font-weight: 700; font-size: 1.06rem; margin-bottom: 4px; }
     .card-desc { color: var(--muted); font-size: 0.86rem; margin-bottom: 14px; flex: 1; }
     .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .price { font-size: 1.22rem; font-weight: 800; color: var(--text); }
+    .price { font-size: 1.2rem; font-weight: 800; color: var(--text); }
     .stock { font-size: 0.8rem; font-weight: 600; color: var(--success); }
     .stock.out { color: var(--danger); }
+
+    /* 2D to 3D AI Studio Box */
+    .ai-studio {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 26px; animation: fadeSlideUp 0.4s ease;
+    }
+    .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+    @media (max-width: 760px) { .ai-grid { grid-template-columns: 1fr; } }
+    .preview-stage {
+      height: 270px; background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      perspective: 900px; overflow: hidden; position: relative; border: 1px solid #334155;
+    }
+    #ai3dCanvas {
+      max-width: 85%; max-height: 85%; border-radius: 10px;
+      transition: transform 0.12s ease-out;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+
+    /* Settings Page & Theme Picker */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    @media (max-width: 780px) { .settings-grid { grid-template-columns: 1fr; } }
+    .panel-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; animation: fadeSlideUp 0.35s ease;
+    }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; }
+    .theme-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+      cursor: pointer; background: #fff; transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .theme-card:hover { transform: translateY(-3px); }
+    .theme-card.active { border-color: var(--accent); box-shadow: 0 6px 18px var(--accent-soft); }
+    .theme-swatch { height: 28px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.08); }
 
     /* Modals */
     .modal-backdrop {
@@ -193,18 +302,17 @@
     }
     .close-btn:hover { background: #e2e8f0; color: var(--text); transform: rotate(90deg); }
 
-    /* Forms */
+    /* Forms & Tabs */
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
     .form-control {
       width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
       font-size: 0.92rem; background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
-    /* Tabs */
     .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
     .tab-btn {
       padding: 8px 14px; border: none; background: none; font-weight: 600;
@@ -213,12 +321,11 @@
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* Lists & Maps */
     .list-item {
       border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fcfcfd;
       animation: fadeSlideUp 0.25s ease;
     }
-    .map-box { width: 100%; height: 260px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; z-index: 1; }
+    .map-box { width: 100%; height: 250px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; z-index: 1; }
     .info-box {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
       padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px;
@@ -229,7 +336,7 @@
     }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
 
-    /* Toast Notifications */
+    /* Toast */
     #toastWrap {
       position: fixed; bottom: 20px; right: 20px; z-index: 500;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
@@ -237,8 +344,7 @@
     .toast {
       background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px;
       font-size: 0.88rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
-      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: auto; max-width: 320px;
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto; max-width: 320px;
     }
     .toast.success { background: #15803d; }
     .toast.error { background: #b91c1c; }
@@ -246,70 +352,46 @@
 </head>
 <body>
 
+  <!-- SEASONAL ANIMATION PARTICLES -->
+  <div id="seasonParticles"></div>
+
   <!-- NAVBAR -->
   <header>
-    <div class="brand" onclick="renderStore()">
-      <span class="brand-dot"></span>
-      <span id="navBrandName">PS</span>
+    <div class="header-top">
+      <div class="brand" onclick="switchMainTab('all')">
+        <span class="brand-dot"></span>
+        <span id="navBrandName">PS</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search 3D models, prints, MC worlds..." oninput="renderMainView()" />
+      </div>
+
+      <div class="nav-actions" id="navActions"></div>
     </div>
 
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Search products..." oninput="renderStore()" />
-    </div>
-
-    <div class="nav-actions" id="navActions"></div>
+    <nav class="main-tabs" id="mainTabsBar">
+      <button class="nav-tab active" data-tab="all" onclick="switchMainTab('all')">All Store</button>
+      <button class="nav-tab" data-tab="3d-models" onclick="switchMainTab('3d-models')">3D Models</button>
+      <button class="nav-tab" data-tab="3d-prints" onclick="switchMainTab('3d-prints')">3D Prints</button>
+      <button class="nav-tab" data-tab="2d-prints" onclick="switchMainTab('2d-prints')">2D Prints</button>
+      <button class="nav-tab" data-tab="2d-to-3d-ai" onclick="switchMainTab('2d-to-3d-ai')">2D to 3D AI</button>
+      <button class="nav-tab" data-tab="settings" onclick="switchMainTab('settings')">Settings</button>
+    </nav>
   </header>
 
-  <!-- MAIN STOREFRONT -->
+  <!-- MAIN CONTENT -->
   <main class="container">
-    <section class="hero">
+    <section class="hero" id="heroSection">
       <div>
         <h1 id="heroTitle">Welcome to PS</h1>
-        <p id="heroTagline">Request items online, get pickup details, and trade safely in person.</p>
+        <p id="heroTagline">3D Models, MC Worlds, 3D/2D Prints & AI Conversion — order online, trade IRL.</p>
       </div>
       <div id="heroStatus"></div>
     </section>
 
-    <div id="productGrid" class="grid"></div>
+    <div id="mainContent"></div>
   </main>
-
-  <!-- REGULAR USER LOGIN / REGISTER MODAL -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal modal-sm">
-      <div class="modal-header">
-        <h3 id="authTitle">Sign In</h3>
-        <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="tabs">
-          <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthMode('login')">Login</button>
-          <button class="tab-btn" id="tabRegisterBtn" onclick="switchAuthMode('register')">Create Account</button>
-        </div>
-
-        <form id="authForm" onsubmit="handleAuth(event)">
-          <div id="registerFields" style="display:none;">
-            <div class="form-group">
-              <label>Full Name</label>
-              <input type="text" id="authName" class="form-control" placeholder="e.g. Jordan Smith" />
-            </div>
-            <div class="form-group">
-              <label>Contact Info (Phone / Discord / WhatsApp)</label>
-              <input type="text" id="authContact" class="form-control" placeholder="e.g. @jordan or +31 6 12345678" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" id="authEmail" class="form-control" required placeholder="you@example.com" />
-          </div>
-          <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="authPassword" class="form-control" required placeholder="••••••••" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;" id="authSubmitBtn">Sign In</button>
-        </form>
-      </div>
-    </div>
-  </div>
 
   <!-- SECRET ADMIN LOGIN MODAL (Alt + K) -->
   <div id="secretAdminModal" class="modal-backdrop">
@@ -341,24 +423,6 @@
     </div>
   </div>
 
-  <!-- USER ACCOUNT MODAL -->
-  <div id="accountModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>My Account</h3>
-        <button class="close-btn" onclick="closeModal('accountModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="tabs">
-          <button class="tab-btn active" onclick="openAccountTab('orders', this)">My Orders & Messages</button>
-          <button class="tab-btn" onclick="openAccountTab('settings', this)">Settings</button>
-          <button class="tab-btn" onclick="openAccountTab('business', this)">Business Profile</button>
-        </div>
-        <div id="accountTabContent"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- ADMIN PANEL MODAL -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal">
@@ -372,8 +436,8 @@
       <div class="modal-body">
         <div class="tabs">
           <button class="tab-btn active" onclick="openAdminTab('orders', this)">Incoming Orders</button>
-          <button class="tab-btn" onclick="openAdminTab('products', this)">Manage Products</button>
-          <button class="tab-btn" onclick="openAdminTab('site', this)">Edit Site & Map</button>
+          <button class="tab-btn" onclick="openAdminTab('products', this)">Add & Edit Products</button>
+          <button class="tab-btn" onclick="openAdminTab('site', this)">Edit Website & Map</button>
         </div>
         <div id="adminTabContent"></div>
       </div>
@@ -384,46 +448,97 @@
 
   <script>
     // =========================================================================
-    // 1. PASTE YOUR FIREBASE CONFIG HERE TO SYNC ACROSS ALL LAPTOPS & PHONES!
+    // PASTE YOUR WORKING FIREBASE CONFIG BELOW (replace PASTE_YOUR_... lines!)
     // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyCZL4ZOlpFei2M7gxlflvi29_5ijhJpauA",
-  authDomain: "printandstuff-607a9.firebaseapp.com",
-  projectId: "printandstuff-607a9",
-  storageBucket: "printandstuff-607a9.firebasestorage.app",
-  messagingSenderId: "30465852662",
-  appId: "1:30465852662:web:da3de4f9107e01374058d7",
-  measurementId: "G-Y5VNKWYWS8"
-};
+      apiKey: "PASTE_YOUR_API_KEY_HERE",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN_HERE",
+      projectId: "PASTE_YOUR_PROJECT_ID_HERE",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET_HERE",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
+      appId: "PASTE_YOUR_APP_ID_HERE"
+    };
 
     const ADMIN_SECRET_PASS = "jhonnydied";
-    const LOCAL_DB_KEY = "ps_store_db_v2";
+    const LOCAL_DB_KEY = "ps_store_db_v3";
     const SESSION_USER_KEY = "ps_user_id";
     const SESSION_ADMIN_KEY = "ps_admin_unlocked";
+    const USER_THEME_KEY = "ps_user_theme";
 
     function makeSvgImg(label, color) {
       const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'>
         <rect width='100%' height='100%' fill='${color}'/>
-        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#ffffff' font-family='sans-serif' font-size='26' font-weight='bold'>${label}</text>
+        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#ffffff' font-family='sans-serif' font-size='24' font-weight='bold'>${label}</text>
       </svg>`;
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
+    // Tiny demo 3D .obj cube file for instant starter download
+    const SAMPLE_OBJ_DATA = "data:text/plain;charset=utf-8," + encodeURIComponent(
+      "# PS Starter 3D Cube\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nv -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nf 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1\n"
+    );
+
     const DEFAULT_SITE = {
       name: "PS",
-      tagline: "Request items online, get pickup details, and trade safely in person.",
-      accent: "#2563eb",
+      tagline: "3D Models, MC Worlds, 3D/2D Prints & AI Conversion — order online, trade IRL.",
+      defaultTheme: "default",
       lat: 52.3676,
       lng: 4.9041,
       address: "Amsterdam Central Station — Main Hall Info Desk"
     };
 
     const DEFAULT_PRODUCTS = [
-      { id: "p1", name: "Wireless Headphones", price: 45, stock: 5, desc: "Clean sound, lightly used, comes with USB-C cable.", image: makeSvgImg("Headphones", "#3b82f6"), createdAt: 4 },
-      { id: "p2", name: "Mechanical Keyboard", price: 60, stock: 3, desc: "Compact 65% keyboard with tactile switches.", image: makeSvgImg("Keyboard", "#6366f1"), createdAt: 3 },
-      { id: "p3", name: "Minimalist Backpack", price: 30, stock: 8, desc: "Water-resistant daily backpack, 15-inch laptop sleeve.", image: makeSvgImg("Backpack", "#0ea5e9"), createdAt: 2 },
-      { id: "p4", name: "Smart Desk Lamp", price: 22, stock: 0, desc: "Dimmable warm/cool LED lamp.", image: makeSvgImg("Desk Lamp", "#64748b"), createdAt: 1 }
+      {
+        id: "p_mc1", category: "3d-models", subCategory: "mc-worlds",
+        name: "SkyIsland Survival MC World", price: 0, stock: 99,
+        desc: "Custom Minecraft floating island survival map (.mcworld ready). Free sample download!",
+        image: makeSvgImg("MC World", "#16a34a"),
+        downloadUrl: "", downloadData: "data:text/plain;charset=utf-8," + encodeURIComponent("Upload your real .mcworld file or Google Drive link in Admin > Edit!"),
+        downloadFilename: "mc-world-info.txt", createdAt: 6
+      },
+      {
+        id: "p_3dm1", category: "3d-models", subCategory: "3d-models",
+        name: "Low-Poly Cube Asset (.obj)", price: 0, stock: 99,
+        desc: "Starter 3D .obj model you can download right away and open in Blender.",
+        image: makeSvgImg("3D Model .OBJ", "#2563eb"),
+        downloadUrl: "", downloadData: SAMPLE_OBJ_DATA,
+        downloadFilename: "ps-starter-cube.obj", createdAt: 5
+      },
+      {
+        id: "p_3dp1", category: "3d-prints", subCategory: "",
+        name: "Custom PLA 3D Print (Small)", price: 12, stock: 10,
+        desc: "High-detail 3D printed figure or desk gadget in your choice of color.",
+        image: makeSvgImg("3D Print", "#7c3aed"),
+        downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 4
+      },
+      {
+        id: "p_2dp1", category: "2d-prints", subCategory: "",
+        name: "Glossy A3 Art Poster", price: 15, stock: 15,
+        desc: "Vibrant high-resolution 2D print on thick 250gsm poster paper.",
+        image: makeSvgImg("2D Print", "#db2777"),
+        downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 3
+      },
+      {
+        id: "p_ai1", category: "2d-to-3d-ai", subCategory: "",
+        name: "Photo to 3D Lithophane / Model", price: 20, stock: 8,
+        desc: "Send any 2D photo or logo—we convert it with AI into a clean 3D mesh or print!",
+        image: makeSvgImg("2D to 3D AI", "#0ea5e9"),
+        downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 2
+      }
     ];
+
+    const CATEGORY_LABELS = {
+      "3d-models": "3D Models",
+      "3d-prints": "3D Prints",
+      "2d-prints": "2D Prints",
+      "2d-to-3d-ai": "2D to 3D AI"
+    };
+
+    const SUBCAT_LABELS = {
+      "mc-worlds": "MC Worlds",
+      "3d-models": "3D Models",
+      "packs": "Textures & Packs"
+    };
 
     let state = {
       site: { ...DEFAULT_SITE },
@@ -436,14 +551,19 @@
     let usingFirebase = false;
     let currentUserId = localStorage.getItem(SESSION_USER_KEY) || null;
     let isAdminUnlocked = sessionStorage.getItem(SESSION_ADMIN_KEY) === "1";
+    let activeTab = "all";
+    let modelSubFilter = "all";
     let authMode = "login";
     let editingProductId = null;
     let editingExistingImage = "";
+    let editingExistingDownloadData = "";
+    let editingExistingDownloadName = "";
     let activeLeafletMaps = [];
     let currentAdminTab = "orders";
-    let currentAccountTab = "orders";
+    let aiUploadedImageData = "";
+    let aiLoadedImgObj = null;
 
-    // --- TOAST NOTIFICATIONS ---
+    // --- TOAST ---
     function showToast(msg, type = "") {
       const wrap = document.getElementById("toastWrap");
       const el = document.createElement("div");
@@ -462,7 +582,50 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // --- DATABASE LAYER (FIREBASE + LOCAL FALLBACK) ---
+    // --- SEASONAL THEMES & PARTICLES ---
+    function getActiveTheme() {
+      return localStorage.getItem(USER_THEME_KEY) || state.site.defaultTheme || "default";
+    }
+
+    function applyThemeAndParticles() {
+      const theme = getActiveTheme();
+      document.body.setAttribute("data-theme", theme);
+
+      const container = document.getElementById("seasonParticles");
+      const currentThemeRendered = container.getAttribute("data-rendered-theme");
+      if (currentThemeRendered === theme) return;
+      container.setAttribute("data-rendered-theme", theme);
+      container.innerHTML = "";
+
+      let symbols = [];
+      if (theme === "winter") symbols = ["❄", "❅", "❆"];
+      if (theme === "christmas") symbols = ["❄", "✨", "🎄"];
+      if (theme === "fall") symbols = ["🍂", "🍁"];
+      if (theme === "summer") symbols = ["☀️", "✨"];
+
+      if (symbols.length === 0) return;
+
+      const count = theme === "summer" ? 7 : 16;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = symbols[i % symbols.length];
+        p.style.left = (Math.random() * 98) + "vw";
+        p.style.fontSize = (13 + Math.random() * 14) + "px";
+        p.style.animationDuration = (7 + Math.random() * 8) + "s";
+        p.style.animationDelay = (-Math.random() * 10) + "s";
+        container.appendChild(p);
+      }
+    }
+
+    function setUserTheme(themeName) {
+      localStorage.setItem(USER_THEME_KEY, themeName);
+      applyThemeAndParticles();
+      if (activeTab === "settings") renderMainView();
+      showToast("Theme changed to " + themeName.toUpperCase() + "!", "success");
+    }
+
+    // --- DATABASE (FIREBASE + LOCAL FALLBACK) ---
     async function initDatabase() {
       const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_YOUR") && typeof firebase !== "undefined";
 
@@ -475,31 +638,24 @@
           startFirebaseListeners();
           return;
         } catch (err) {
-          console.error("Firebase init failed, falling back to local mode:", err);
+          console.error("Firebase init failed:", err);
           showToast("Firebase error — running in Local Mode", "error");
         }
       }
 
-      // Local Mode fallback
       usingFirebase = false;
       try {
         const saved = localStorage.getItem(LOCAL_DB_KEY);
-        if (saved) {
-          state = JSON.parse(saved);
-        } else {
-          saveLocal();
-        }
+        if (saved) state = JSON.parse(saved);
+        else saveLocal();
       } catch (e) {}
-      renderStore();
+      renderMainView();
     }
 
     function saveLocal() {
       if (usingFirebase) return;
-      try {
-        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast("Browser storage full! Use Image URLs instead.", "error");
-      }
+      try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(state)); }
+      catch (e) { showToast("Browser storage full! Use smaller images or URLs.", "error"); }
     }
 
     async function seedFirebaseIfEmpty() {
@@ -519,14 +675,14 @@
       fs.collection("ps_settings").doc("site").onSnapshot(doc => {
         if (doc.exists) {
           state.site = { ...DEFAULT_SITE, ...doc.data() };
-          renderStore();
+          renderMainView();
         }
       });
 
       fs.collection("ps_products").onSnapshot(snap => {
         state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        renderStore();
+        renderMainView();
         if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "products") {
           renderAdminProductList();
         }
@@ -538,12 +694,11 @@
         renderNav();
         if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "orders") {
           const box = document.getElementById("adminTabContent");
-          if (!box.contains(document.activeElement)) {
-            openAdminTab("orders");
-          }
+          if (!box.contains(document.activeElement)) openAdminTab("orders");
         }
-        if (document.getElementById("accountModal").classList.contains("open") && currentAccountTab === "orders") {
-          openAccountTab("orders");
+        if (activeTab === "settings") {
+          const mainEl = document.getElementById("mainContent");
+          if (!mainEl.contains(document.activeElement)) renderMainView();
         }
       });
 
@@ -560,9 +715,8 @@
     }
 
     async function dbSaveProduct(prod) {
-      if (usingFirebase) {
-        await fs.collection("ps_products").doc(prod.id).set(prod);
-      } else {
+      if (usingFirebase) await fs.collection("ps_products").doc(prod.id).set(prod);
+      else {
         const idx = state.products.findIndex(x => x.id === prod.id);
         if (idx >= 0) state.products[idx] = prod;
         else state.products.unshift(prod);
@@ -571,18 +725,16 @@
     }
 
     async function dbDeleteProduct(id) {
-      if (usingFirebase) {
-        await fs.collection("ps_products").doc(id).delete();
-      } else {
+      if (usingFirebase) await fs.collection("ps_products").doc(id).delete();
+      else {
         state.products = state.products.filter(x => x.id !== id);
         saveLocal();
       }
     }
 
     async function dbSaveOrder(order) {
-      if (usingFirebase) {
-        await fs.collection("ps_orders").doc(order.id).set(order);
-      } else {
+      if (usingFirebase) await fs.collection("ps_orders").doc(order.id).set(order);
+      else {
         const idx = state.orders.findIndex(x => x.id === order.id);
         if (idx >= 0) state.orders[idx] = order;
         else state.orders.unshift(order);
@@ -591,9 +743,8 @@
     }
 
     async function dbSaveUser(user) {
-      if (usingFirebase) {
-        await fs.collection("ps_users").doc(user.id).set(user);
-      } else {
+      if (usingFirebase) await fs.collection("ps_users").doc(user.id).set(user);
+      else {
         const idx = state.users.findIndex(x => x.id === user.id);
         if (idx >= 0) state.users[idx] = user;
         else state.users.push(user);
@@ -605,9 +756,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.altKey && (e.code === "KeyK" || e.key.toLowerCase() === "k")) {
         e.preventDefault();
-        if (isAdminUnlocked) {
-          openAdminModal();
-        } else {
+        if (isAdminUnlocked) openAdminModal();
+        else {
           document.getElementById("secretAdminPass").value = "";
           openModal("secretAdminModal");
           setTimeout(() => document.getElementById("secretAdminPass").focus(), 100);
@@ -617,13 +767,12 @@
 
     function handleSecretAdminLogin(e) {
       e.preventDefault();
-      const entered = document.getElementById("secretAdminPass").value;
-      if (entered === ADMIN_SECRET_PASS) {
+      if (document.getElementById("secretAdminPass").value === ADMIN_SECRET_PASS) {
         isAdminUnlocked = true;
         sessionStorage.setItem(SESSION_ADMIN_KEY, "1");
         closeModal("secretAdminModal");
         showToast("Admin mode unlocked!", "success");
-        renderStore();
+        renderNav();
         openAdminModal();
       } else {
         const box = document.getElementById("secretAdminBox");
@@ -639,107 +788,483 @@
       sessionStorage.removeItem(SESSION_ADMIN_KEY);
       closeModal("adminModal");
       showToast("Admin locked.");
-      renderStore();
+      renderNav();
     }
 
-    // --- STORE RENDERING ---
+    // --- NAVIGATION & MAIN TABS ---
     function getCurrentUser() {
       return state.users.find(u => u.id === currentUserId) || null;
     }
 
-    function applySiteTheme() {
-      document.documentElement.style.setProperty("--accent", state.site.accent || "#2563eb");
-      document.getElementById("navBrandName").textContent = state.site.name;
-      document.getElementById("heroTitle").textContent = "Welcome to " + state.site.name;
-      document.getElementById("heroTagline").textContent = state.site.tagline;
-      document.title = state.site.name + " — Marketplace";
+    function switchMainTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+      });
+      clearMaps();
+      renderMainView();
+    }
+
+    function setModelSubFilter(sub) {
+      modelSubFilter = sub;
+      renderMainView();
     }
 
     function renderNav() {
+      applyThemeAndParticles();
+      document.getElementById("navBrandName").textContent = state.site.name;
+      document.getElementById("heroTitle").textContent = "Welcome to " + state.site.name;
+      document.getElementById("heroTagline").textContent = state.site.tagline;
+      document.title = state.site.name + " — 3D & Print Studio";
+
       const user = getCurrentUser();
       const nav = document.getElementById("navActions");
       const heroStatus = document.getElementById("heroStatus");
       const pendingAdminOrders = state.orders.filter(o => o.status === "pending").length;
 
       let html = "";
-
       if (!user) {
-        html += `<button class="btn btn-primary" onclick="openModal('authModal')">Login / Sign Up</button>`;
-        heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">Log in to request items</span>`;
+        html += `<button class="btn btn-primary btn-sm" onclick="switchMainTab('settings')">Login / Settings</button>`;
+        heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">Go to <strong>Settings</strong> to sign in</span>`;
       } else {
-        const myUpdatedOrders = state.orders.filter(o => o.userId === user.id && o.status === "accepted" && !o.userSeen).length;
+        const updates = state.orders.filter(o => o.userId === user.id && o.status !== "pending" && !o.userSeen).length;
         html += `
-          <button class="btn" onclick="openAccountModal()">
-            Account (${esc(user.name)})
-            ${myUpdatedOrders > 0 ? `<span class="badge-count">${myUpdatedOrders}</span>` : ""}
+          <button class="btn btn-sm" onclick="switchMainTab('settings')">
+            ${esc(user.name)}
+            ${updates > 0 ? `<span class="badge-count">${updates}</span>` : ""}
           </button>
-          <button class="btn" onclick="logout()">Logout</button>
+          <button class="btn btn-sm" onclick="logout()">Logout</button>
         `;
         heroStatus.innerHTML = user.isBusiness
-          ? `<span class="badge badge-accepted">Business Account: ${esc(user.businessName || user.name)}</span>`
-          : `<span style="font-size:0.85rem;color:var(--muted);">Logged in as <strong>${esc(user.name)}</strong></span>`;
+          ? `<span class="badge badge-accepted">Business: ${esc(user.businessName || user.name)}</span>`
+          : `<span style="font-size:0.85rem;color:var(--muted);">Signed in as <strong>${esc(user.name)}</strong></span>`;
       }
 
       if (isAdminUnlocked) {
         html += `
-          <button class="btn btn-dark" onclick="openAdminModal()">
+          <button class="btn btn-dark btn-sm" onclick="openAdminModal()">
             Admin Panel
             ${pendingAdminOrders > 0 ? `<span class="badge-count">${pendingAdminOrders}</span>` : ""}
           </button>
-          <button class="btn btn-sm" onclick="lockAdmin()" title="Lock Admin Mode">Lock</button>
+          <button class="btn btn-sm" onclick="lockAdmin()">Lock</button>
         `;
       }
-
       nav.innerHTML = html;
     }
 
-    function renderStore() {
-      applySiteTheme();
+    function renderMainView() {
       renderNav();
+      const container = document.getElementById("mainContent");
+      const hero = document.getElementById("heroSection");
+      hero.style.display = activeTab === "settings" ? "none" : "flex";
 
-      const query = document.getElementById("searchInput").value.toLowerCase().trim();
-      const grid = document.getElementById("productGrid");
-      const filtered = state.products.filter(p =>
-        (p.name || "").toLowerCase().includes(query) || (p.desc || "").toLowerCase().includes(query)
-      );
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No products found.</div>`;
+      if (activeTab === "settings") {
+        renderSettingsTab(container);
         return;
       }
 
-      grid.innerHTML = filtered.map((p, idx) => `
-        <div class="card" style="animation-delay: ${Math.min(idx * 0.05, 0.4)}s;">
+      let html = "";
+
+      // Sub-options inside 3D Models tab (MC Worlds, 3D Models, Packs)
+      if (activeTab === "3d-models") {
+        html += `
+          <div class="sub-pills">
+            <button class="pill ${modelSubFilter === 'all' ? 'active' : ''}" onclick="setModelSubFilter('all')">All 3D Models</button>
+            <button class="pill ${modelSubFilter === 'mc-worlds' ? 'active' : ''}" onclick="setModelSubFilter('mc-worlds')">MC Worlds (.mcworld)</button>
+            <button class="pill ${modelSubFilter === '3d-models' ? 'active' : ''}" onclick="setModelSubFilter('3d-models')">3D Assets (.obj / .glb / .stl)</button>
+            <button class="pill ${modelSubFilter === 'packs' ? 'active' : ''}" onclick="setModelSubFilter('packs')">Textures & Packs</button>
+          </div>
+        `;
+      }
+
+      // 2D to 3D AI Interactive Studio
+      if (activeTab === "2d-to-3d-ai") {
+        html += render2Dto3DAIStudioHTML();
+      }
+
+      // Filter products
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = state.products.filter(p => {
+        const cat = p.category || "3d-prints";
+        if (activeTab !== "all" && cat !== activeTab) return false;
+        if (activeTab === "3d-models" && modelSubFilter !== "all" && (p.subCategory || "3d-models") !== modelSubFilter) return false;
+        if (query && !(p.name || "").toLowerCase().includes(query) && !(p.desc || "").toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        html += `<div class="empty-state">No items found in this category yet.</div>`;
+      } else {
+        html += `<div class="grid">` + filtered.map((p, idx) => renderProductCard(p, idx)).join("") + `</div>`;
+      }
+
+      container.innerHTML = html;
+
+      if (activeTab === "2d-to-3d-ai" && aiLoadedImgObj) {
+        drawAI3DPreview();
+      }
+    }
+
+    function renderProductCard(p, idx) {
+      const catLabel = CATEGORY_LABELS[p.category] || "Store Item";
+      const subLabel = p.category === "3d-models" && p.subCategory ? ` • ${SUBCAT_LABELS[p.subCategory] || p.subCategory}` : "";
+      const hasDownload = Boolean(p.downloadUrl || p.downloadData);
+      const isFree = Number(p.price) === 0;
+
+      return `
+        <div class="card" style="animation-delay: ${Math.min(idx * 0.05, 0.35)}s;">
           <div class="card-img-wrap">
             <img class="card-img" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.src='${makeSvgImg('No Image', '#94a3b8')}'" />
+            <span class="card-cat-tag">${esc(catLabel + subLabel)}</span>
           </div>
           <div class="card-body">
             <div class="card-title">${esc(p.name)}</div>
             <div class="card-desc">${esc(p.desc)}</div>
             <div class="card-meta">
-              <span class="price">€${Number(p.price).toFixed(2)}</span>
+              <span class="price">${isFree ? "FREE" : "€" + Number(p.price).toFixed(2)}</span>
               <span class="stock ${p.stock <= 0 ? 'out' : ''}">
-                ${p.stock > 0 ? `${p.stock} in stock` : 'Out of stock'}
+                ${p.stock > 0 ? `${p.stock} available` : 'Out of stock'}
               </span>
             </div>
-            <button class="btn btn-primary" style="width:100%; justify-content:center;"
-              ${p.stock <= 0 ? 'disabled' : ''}
-              onclick="startOrder('${p.id}')">
-              ${p.stock > 0 ? 'Request to Buy (IRL)' : 'Sold Out'}
-            </button>
+            <div style="display:flex; gap:8px; flex-direction:column;">
+              ${hasDownload && isFree ? `
+                <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="downloadProduct('${p.id}')">
+                  ⬇ Download File
+                </button>
+              ` : ""}
+              ${!isFree ? `
+                <button class="btn btn-primary" style="width:100%; justify-content:center;"
+                  ${p.stock <= 0 ? 'disabled' : ''}
+                  onclick="startOrder('${p.id}')">
+                  ${p.stock > 0 ? (hasDownload ? 'Request / Buy IRL' : 'Request to Buy (IRL)') : 'Sold Out'}
+                </button>
+              ` : ""}
+              ${isFree && !hasDownload ? `
+                <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrder('${p.id}')">
+                  Request Free Item
+                </button>
+              ` : ""}
+            </div>
           </div>
         </div>
-      `).join("");
+      `;
     }
 
-    // --- REGULAR USER AUTH ---
+    function downloadProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      if (p.downloadData) {
+        const a = document.createElement("a");
+        a.href = p.downloadData;
+        a.download = p.downloadFilename || (p.name.replace(/\s+/g, "_").toLowerCase() + ".zip");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Downloading " + (p.downloadFilename || p.name), "success");
+      } else if (p.downloadUrl) {
+        window.open(p.downloadUrl, "_blank", "noopener");
+      }
+    }
+
+    // --- 2D TO 3D AI STUDIO ---
+    function render2Dto3DAIStudioHTML() {
+      return `
+        <div class="ai-studio">
+          <div class="ai-grid">
+            <div>
+              <span class="badge badge-cat" style="margin-bottom:8px;">2D → 3D AI Studio</span>
+              <h2 style="margin-bottom:6px;">Turn Any 2D Image into 3D</h2>
+              <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
+                Upload a 2D logo, sketch, or photo to preview an instant 3D depth render, then send it to us to convert into a real 3D model or 3D print!
+              </p>
+              <div class="form-group">
+                <label>1. Upload Your 2D Image</label>
+                <input type="file" id="aiImageInput" class="form-control" accept="image/*" onchange="handleAIImageUpload(event)" />
+              </div>
+              <div class="row">
+                <div class="form-group">
+                  <label>3D Tilt Angle</label>
+                  <input type="range" id="aiTiltRange" min="-35" max="35" value="18" class="form-control" oninput="updateAI3DTransform()" />
+                </div>
+                <div class="form-group">
+                  <label>3D Depth Layers</label>
+                  <input type="range" id="aiDepthRange" min="1" max="16" value="8" class="form-control" oninput="drawAI3DPreview()" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Notes (Size, file type like .STL / .OBJ, or print color)</label>
+                <input type="text" id="aiCustomNote" class="form-control" placeholder="e.g. Make it 10cm tall .STL or 3D print in white" />
+              </div>
+              <button class="btn btn-primary" onclick="sendAIRequestToAdmin()">Send 2D Image for 3D AI Conversion</button>
+            </div>
+
+            <div>
+              <div class="preview-stage" id="aiStage" onmousemove="tiltAIStage(event)" onmouseleave="resetAIStageTilt()">
+                ${aiUploadedImageData
+                  ? `<canvas id="ai3dCanvas" width="320" height="240"></canvas>`
+                  : `<div style="color:#94a3b8; text-align:center; padding:20px; font-size:0.9rem;">Upload a 2D image on the left<br/>to preview 3D depth!</div>`
+                }
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:6px;">
+                Move your mouse over the dark box to rotate the 3D preview
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleAIImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      aiUploadedImageData = await resizeImageFile(file, 450);
+      const img = new Image();
+      img.onload = () => {
+        aiLoadedImgObj = img;
+        renderMainView();
+      };
+      img.src = aiUploadedImageData;
+    }
+
+    function drawAI3DPreview() {
+      const canvas = document.getElementById("ai3dCanvas");
+      if (!canvas || !aiLoadedImgObj) return;
+      const ctx = canvas.getContext("2d");
+      const depth = parseInt(document.getElementById("aiDepthRange")?.value || "8", 10);
+
+      const scale = Math.min(260 / aiLoadedImgObj.width, 190 / aiLoadedImgObj.height);
+      const w = aiLoadedImgObj.width * scale;
+      const h = aiLoadedImgObj.height * scale;
+      const x = (canvas.width - w) / 2;
+      const y = (canvas.height - h) / 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw stacked extrusion shadow layers to simulate 3D thickness
+      for (let i = depth; i >= 1; i--) {
+        ctx.globalAlpha = 0.28;
+        ctx.drawImage(aiLoadedImgObj, x - i * 1.3, y + i * 1.3, w, h);
+      }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(aiLoadedImgObj, x, y, w, h);
+      updateAI3DTransform();
+    }
+
+    function updateAI3DTransform() {
+      const canvas = document.getElementById("ai3dCanvas");
+      if (!canvas) return;
+      const tilt = document.getElementById("aiTiltRange")?.value || 18;
+      canvas.style.transform = `rotateY(${tilt}deg) rotateX(10deg)`;
+    }
+
+    function tiltAIStage(e) {
+      const canvas = document.getElementById("ai3dCanvas");
+      if (!canvas) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -45;
+      const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 45;
+      canvas.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
+    }
+
+    function resetAIStageTilt() { updateAI3DTransform(); }
+
+    async function sendAIRequestToAdmin() {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast("Please sign in inside the Settings tab first!");
+        switchMainTab("settings");
+        return;
+      }
+      if (!aiUploadedImageData) return showToast("Please upload a 2D image first!", "error");
+      const note = document.getElementById("aiCustomNote").value.trim() || "Custom 2D to 3D AI Conversion";
+
+      const order = {
+        id: "ord_" + Date.now(),
+        productId: "custom_2d_3d",
+        productName: "Custom 2D → 3D AI Request",
+        price: 20,
+        qty: 1,
+        userId: user.id,
+        buyerName: user.name,
+        buyerEmail: user.email,
+        buyerContact: user.contact,
+        buyerBusiness: user.isBusiness ? (user.businessName || "Business Account") : "Personal Account",
+        buyerNote: note,
+        customImage: aiUploadedImageData,
+        status: "pending",
+        adminMessage: "",
+        pickupAddress: "",
+        pickupLat: state.site.lat,
+        pickupLng: state.site.lng,
+        userSeen: false,
+        createdAt: new Date().toLocaleString(),
+        createdAtTs: Date.now()
+      };
+
+      await dbSaveOrder(order);
+      showToast("2D image sent to Admin! Track it in Settings.", "success");
+    }
+
+    // --- SETTINGS TAB (LOGIN, ACCOUNT, BUSINESS, ORDERS, THEMES) ---
+    function renderSettingsTab(container) {
+      const user = getCurrentUser();
+      const activeTheme = getActiveTheme();
+
+      const themesHtml = `
+        <div class="panel-card" style="margin-bottom:22px;">
+          <h3>Website Theme</h3>
+          <p style="color:var(--muted); font-size:0.88rem; margin-bottom:10px;">Pick a seasonal look for your screen:</p>
+          <div class="theme-grid">
+            <div class="theme-card ${activeTheme === 'default' ? 'active' : ''}" onclick="setUserTheme('default')">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#2563eb);"></div>
+              <strong>Clean</strong>
+            </div>
+            <div class="theme-card ${activeTheme === 'winter' ? 'active' : ''}" onclick="setUserTheme('winter')">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></div>
+              <strong>❄ Winter</strong>
+            </div>
+            <div class="theme-card ${activeTheme === 'summer' ? 'active' : ''}" onclick="setUserTheme('summer')">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#fef3c7,#ea580c);"></div>
+              <strong>☀ Summer</strong>
+            </div>
+            <div class="theme-card ${activeTheme === 'fall' ? 'active' : ''}" onclick="setUserTheme('fall')">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#ffedd5,#b45309);"></div>
+              <strong>🍂 Fall</strong>
+            </div>
+            <div class="theme-card ${activeTheme === 'christmas' ? 'active' : ''}" onclick="setUserTheme('christmas')">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#dc2626,#16a34a);"></div>
+              <strong>🎄 Christmas</strong>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!user) {
+        container.innerHTML = themesHtml + `
+          <div class="panel-card" style="max-width:480px; margin:0 auto;">
+            <h3 style="margin-bottom:12px;">Sign In / Create Account</h3>
+            <div class="tabs">
+              <button class="tab-btn ${authMode === 'login' ? 'active' : ''}" onclick="switchAuthMode('login')">Login</button>
+              <button class="tab-btn ${authMode === 'register' ? 'active' : ''}" onclick="switchAuthMode('register')">Create Account</button>
+            </div>
+            <form onsubmit="handleAuth(event)">
+              <div id="registerFields" style="display:${authMode === 'register' ? 'block' : 'none'};">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" id="authName" class="form-control" placeholder="e.g. Jordan Smith" />
+                </div>
+                <div class="form-group">
+                  <label>Contact Info (Phone / Discord / WhatsApp)</label>
+                  <input type="text" id="authContact" class="form-control" placeholder="e.g. @jordan" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="authEmail" class="form-control" required placeholder="you@example.com" />
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="authPassword" class="form-control" required placeholder="••••••••" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+                ${authMode === 'register' ? 'Register & Sign In' : 'Sign In'}
+              </button>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      // Logged in view inside Settings tab
+      const myOrders = state.orders.filter(o => o.userId === user.id);
+      myOrders.forEach(async o => {
+        if (o.status !== "pending" && !o.userSeen) {
+          o.userSeen = true;
+          await dbSaveOrder(o);
+        }
+      });
+
+      const ordersHtml = myOrders.length === 0
+        ? `<div class="empty-state">No orders yet.</div>`
+        : myOrders.map(o => `
+          <div class="list-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty).toFixed(2)}</strong>
+              <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin:4px 0;">${esc(o.createdAt)}</div>
+            ${o.buyerNote ? `<div style="font-size:0.85rem;">Note: "${esc(o.buyerNote)}"</div>` : ""}
+            ${o.status === "pending" ? `<div class="info-box" style="margin-top:8px; margin-bottom:0;">Waiting for Admin confirmation...</div>` : ""}
+            ${o.status === "accepted" ? `
+              <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
+                <strong style="color:#166534;">Accepted! Pickup Details:</strong>
+                <p style="margin:4px 0; font-size:0.9rem;"><strong>Message:</strong> ${esc(o.adminMessage)}</p>
+                <p style="margin:4px 0; font-size:0.9rem;"><strong>Location:</strong> ${esc(o.pickupAddress)}</p>
+                <div id="userMap_${o.id}" class="map-box"></div>
+              </div>
+            ` : ""}
+            ${o.status === "rejected" ? `
+              <div style="margin-top:10px; padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; color:#991b1b; font-size:0.88rem;">
+                <strong>Declined:</strong> ${esc(o.adminMessage || "Unavailable.")}
+              </div>
+            ` : ""}
+          </div>
+        `).join("");
+
+      container.innerHTML = themesHtml + `
+        <div class="settings-grid">
+          <div class="panel-card">
+            <h3 style="margin-bottom:14px;">Account & Business Settings</h3>
+            <form onsubmit="saveUserSettings(event)">
+              <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="setName" class="form-control" value="${esc(user.name)}" required />
+              </div>
+              <div class="form-group">
+                <label>Contact Info</label>
+                <input type="text" id="setContact" class="form-control" value="${esc(user.contact)}" />
+              </div>
+              <div class="form-group">
+                <label>New Password (optional)</label>
+                <input type="password" id="setPass" class="form-control" placeholder="Leave blank to keep current" />
+              </div>
+              <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+              <div class="form-group">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="bizToggle" ${user.isBusiness ? "checked" : ""} />
+                  Enable Business Account
+                </label>
+              </div>
+              <div class="form-group">
+                <label>Business Name</label>
+                <input type="text" id="bizName" class="form-control" value="${esc(user.businessName)}" placeholder="e.g. TechResell NL" />
+              </div>
+              <div class="form-group">
+                <label>Business Bio</label>
+                <textarea id="bizBio" class="form-control" rows="2">${esc(user.businessBio)}</textarea>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+                <button type="button" class="btn" onclick="logout()">Logout</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3 style="margin-bottom:14px;">My Orders & Pickup Messages</h3>
+            ${ordersHtml}
+          </div>
+        </div>
+      `;
+
+      myOrders.filter(o => o.status === "accepted").forEach(o => {
+        initReadMap("userMap_" + o.id, o.pickupLat, o.pickupLng, o.pickupAddress);
+      });
+    }
+
     function switchAuthMode(mode) {
       authMode = mode;
-      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
-      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
-      document.getElementById("registerFields").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("authTitle").textContent = mode === "register" ? "Create Account" : "Sign In";
-      document.getElementById("authSubmitBtn").textContent = mode === "register" ? "Register & Sign In" : "Sign In";
+      renderMainView();
     }
 
     async function handleAuth(e) {
@@ -752,9 +1277,8 @@
         if (!user) return showToast("Wrong email or password!", "error");
         currentUserId = user.id;
         localStorage.setItem(SESSION_USER_KEY, user.id);
-        closeModal("authModal");
         showToast("Welcome back, " + user.name + "!", "success");
-        renderStore();
+        renderMainView();
       } else {
         const name = document.getElementById("authName").value.trim();
         const contact = document.getElementById("authContact").value.trim();
@@ -762,17 +1286,14 @@
         if (state.users.some(u => u.email.toLowerCase() === email)) return showToast("Email already registered!", "error");
 
         const newUser = {
-          id: "u_" + Date.now(),
-          name, email, password,
-          contact: contact || email,
-          isBusiness: false, businessName: "", businessBio: ""
+          id: "u_" + Date.now(), name, email, password,
+          contact: contact || email, isBusiness: false, businessName: "", businessBio: ""
         };
         await dbSaveUser(newUser);
         currentUserId = newUser.id;
         localStorage.setItem(SESSION_USER_KEY, newUser.id);
-        closeModal("authModal");
         showToast("Account created!", "success");
-        renderStore();
+        renderMainView();
       }
     }
 
@@ -780,15 +1301,30 @@
       currentUserId = null;
       localStorage.removeItem(SESSION_USER_KEY);
       showToast("Logged out.");
-      renderStore();
+      renderMainView();
     }
 
-    // --- PLACE ORDER / TRADE REQUEST ---
+    async function saveUserSettings(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      user.name = document.getElementById("setName").value.trim();
+      user.contact = document.getElementById("setContact").value.trim();
+      const newPass = document.getElementById("setPass").value;
+      if (newPass) user.password = newPass;
+      user.isBusiness = document.getElementById("bizToggle").checked;
+      user.businessName = document.getElementById("bizName").value.trim();
+      user.businessBio = document.getElementById("bizBio").value.trim();
+      await dbSaveUser(user);
+      renderMainView();
+      showToast("Account & Business settings saved!", "success");
+    }
+
+    // --- PLACE ORDER ---
     function startOrder(productId) {
       const user = getCurrentUser();
       if (!user) {
-        openModal("authModal");
-        showToast("Please sign in first to request an item.");
+        showToast("Please sign in first in Settings!");
+        switchMainTab("settings");
         return;
       }
       const p = state.products.find(x => x.id === productId);
@@ -796,10 +1332,10 @@
 
       document.getElementById("orderModalBody").innerHTML = `
         <div class="info-box">
-          <strong>How this works:</strong> No money is charged online. This sends a trade request to Admin. Once accepted, you'll receive the meetup location in your Account!
+          No money is charged online. This sends a request to Admin—once accepted, you'll see the meetup address & map inside <strong>Settings</strong>.
         </div>
         <div style="margin-bottom:14px;">
-          <strong>${esc(p.name)}</strong> — €${Number(p.price).toFixed(2)} (${p.stock} available)
+          <strong>${esc(p.name)}</strong> — ${Number(p.price) === 0 ? "FREE" : "€" + Number(p.price).toFixed(2)} (${p.stock} available)
         </div>
         <form onsubmit="submitOrder(event, '${p.id}')">
           <div class="form-group">
@@ -807,7 +1343,7 @@
             <input type="number" id="orderQty" class="form-control" value="1" min="1" max="${p.stock}" required />
           </div>
           <div class="form-group">
-            <label>Message to Seller / Preferred Time</label>
+            <label>Message to Seller (color, size, pickup time...)</label>
             <textarea id="orderNote" class="form-control" rows="3" placeholder="e.g. Can meet tomorrow around 4 PM..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Trade Request</button>
@@ -827,166 +1363,19 @@
 
       const order = {
         id: "ord_" + Date.now(),
-        productId: p.id,
-        productName: p.name,
-        price: p.price,
-        qty,
-        userId: user.id,
-        buyerName: user.name,
-        buyerEmail: user.email,
+        productId: p.id, productName: p.name, price: p.price, qty,
+        userId: user.id, buyerName: user.name, buyerEmail: user.email,
         buyerContact: user.contact,
         buyerBusiness: user.isBusiness ? (user.businessName || "Business Account") : "Personal Account",
-        buyerNote: note,
-        status: "pending",
-        adminMessage: "",
-        pickupAddress: "",
-        pickupLat: state.site.lat,
-        pickupLng: state.site.lng,
-        userSeen: false,
-        createdAt: new Date().toLocaleString(),
-        createdAtTs: Date.now()
+        buyerNote: note, status: "pending", adminMessage: "", pickupAddress: "",
+        pickupLat: state.site.lat, pickupLng: state.site.lng, userSeen: false,
+        createdAt: new Date().toLocaleString(), createdAtTs: Date.now()
       };
 
       await dbSaveOrder(order);
       closeModal("orderModal");
-      renderStore();
-      showToast("Request sent! Check Account > My Orders.", "success");
-    }
-
-    // --- USER ACCOUNT MODAL ---
-    function openAccountModal() {
-      openModal("accountModal");
-      const firstTab = document.querySelector("#accountModal .tab-btn");
-      openAccountTab("orders", firstTab);
-    }
-
-    function openAccountTab(tab, btnEl) {
-      currentAccountTab = tab;
-      if (btnEl) {
-        document.querySelectorAll("#accountModal .tab-btn").forEach(b => b.classList.remove("active"));
-        btnEl.classList.add("active");
-      }
-
-      const user = getCurrentUser();
-      if (!user) return closeModal("accountModal");
-      const box = document.getElementById("accountTabContent");
-      clearMaps();
-
-      if (tab === "orders") {
-        const myOrders = state.orders.filter(o => o.userId === user.id);
-        myOrders.forEach(async o => {
-          if (o.status !== "pending" && !o.userSeen) {
-            o.userSeen = true;
-            await dbSaveOrder(o);
-          }
-        });
-        renderNav();
-
-        if (myOrders.length === 0) {
-          box.innerHTML = `<div class="empty-state">You haven't requested any items yet.</div>`;
-          return;
-        }
-
-        box.innerHTML = myOrders.map(o => `
-          <div class="list-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty).toFixed(2)}</strong>
-              <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
-            </div>
-            <div style="font-size:0.8rem; color:var(--muted); margin:4px 0;">Requested: ${esc(o.createdAt)}</div>
-            ${o.buyerNote ? `<div style="font-size:0.85rem;">Your note: "${esc(o.buyerNote)}"</div>` : ""}
-
-            ${o.status === "pending" ? `
-              <div class="info-box" style="margin-top:8px; margin-bottom:0;">Waiting for Admin to review and confirm pickup location...</div>
-            ` : ""}
-
-            ${o.status === "accepted" ? `
-              <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
-                <strong style="color:#166534;">Order Accepted! Pickup Details:</strong>
-                <p style="margin:4px 0; font-size:0.9rem;"><strong>Message from Admin:</strong> ${esc(o.adminMessage)}</p>
-                <p style="margin:4px 0; font-size:0.9rem;"><strong>Location:</strong> ${esc(o.pickupAddress)}</p>
-                <div id="userMap_${o.id}" class="map-box"></div>
-              </div>
-            ` : ""}
-
-            ${o.status === "rejected" ? `
-              <div style="margin-top:10px; padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; color:#991b1b; font-size:0.88rem;">
-                <strong>Declined:</strong> ${esc(o.adminMessage || "Item unavailable.")}
-              </div>
-            ` : ""}
-          </div>
-        `).join("");
-
-        myOrders.filter(o => o.status === "accepted").forEach(o => {
-          initReadMap("userMap_" + o.id, o.pickupLat, o.pickupLng, o.pickupAddress);
-        });
-      }
-
-      if (tab === "settings") {
-        box.innerHTML = `
-          <form onsubmit="saveUserSettings(event)">
-            <div class="form-group">
-              <label>Your Name</label>
-              <input type="text" id="setName" class="form-control" value="${esc(user.name)}" required />
-            </div>
-            <div class="form-group">
-              <label>Contact Info (Shown to Admin on orders)</label>
-              <input type="text" id="setContact" class="form-control" value="${esc(user.contact)}" />
-            </div>
-            <div class="form-group">
-              <label>New Password (leave blank to keep current)</label>
-              <input type="password" id="setPass" class="form-control" placeholder="New password" />
-            </div>
-            <button type="submit" class="btn btn-primary">Save Settings</button>
-          </form>
-        `;
-      }
-
-      if (tab === "business") {
-        box.innerHTML = `
-          <div class="info-box">Enable a Business Profile to attach your company/shop details whenever you send trade requests.</div>
-          <form onsubmit="saveBusinessSettings(event)">
-            <div class="form-group">
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="bizToggle" ${user.isBusiness ? "checked" : ""} />
-                Activate Business Account
-              </label>
-            </div>
-            <div class="form-group">
-              <label>Business / Organization Name</label>
-              <input type="text" id="bizName" class="form-control" value="${esc(user.businessName)}" placeholder="e.g. TechResell NL" />
-            </div>
-            <div class="form-group">
-              <label>Business Bio / Trade Info</label>
-              <textarea id="bizBio" class="form-control" rows="3" placeholder="What do you buy or trade?">${esc(user.businessBio)}</textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">Save Business Profile</button>
-          </form>
-        `;
-      }
-    }
-
-    async function saveUserSettings(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      user.name = document.getElementById("setName").value.trim();
-      user.contact = document.getElementById("setContact").value.trim();
-      const newPass = document.getElementById("setPass").value;
-      if (newPass) user.password = newPass;
-      await dbSaveUser(user);
-      renderStore();
-      showToast("Settings saved!", "success");
-    }
-
-    async function saveBusinessSettings(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      user.isBusiness = document.getElementById("bizToggle").checked;
-      user.businessName = document.getElementById("bizName").value.trim();
-      user.businessBio = document.getElementById("bizBio").value.trim();
-      await dbSaveUser(user);
-      renderStore();
-      showToast("Business profile updated!", "success");
+      renderNav();
+      showToast("Request sent! Check Settings for updates.", "success");
     }
 
     // --- ADMIN PANEL ---
@@ -1016,7 +1405,7 @@
       clearMaps();
 
       const syncWarn = !usingFirebase
-        ? `<div class="warn-box"><strong>Local Mode:</strong> Paste your Firebase config in <code>index.html</code> to sync changes to other laptops & phones.</div>`
+        ? `<div class="warn-box"><strong>Local Mode:</strong> Paste your Firebase config in <code>index.html</code> to sync across laptops.</div>`
         : "";
 
       if (tab === "orders") {
@@ -1035,6 +1424,11 @@
               <strong>Contact:</strong> ${esc(o.buyerContact)} | <strong>Email:</strong> ${esc(o.buyerEmail)}<br/>
               ${o.buyerNote ? `<strong>Note:</strong> "${esc(o.buyerNote)}"` : ""}
             </div>
+            ${o.customImage ? `
+              <div style="margin-top:8px;">
+                <img src="${esc(o.customImage)}" style="max-width:140px; border-radius:8px; border:1px solid var(--border);" />
+              </div>
+            ` : ""}
 
             ${o.status === "pending" ? `
               <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
@@ -1063,6 +1457,9 @@
       if (tab === "products") {
         editingProductId = null;
         editingExistingImage = "";
+        editingExistingDownloadData = "";
+        editingExistingDownloadName = "";
+
         box.innerHTML = syncWarn + `
           <form onsubmit="saveProductForm(event)" id="adminProductForm" class="list-item" style="background:#f8fafc;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1071,43 +1468,73 @@
             </div>
             <div class="row">
               <div class="form-group">
+                <label>Tab / Category</label>
+                <select id="pCat" class="form-control" onchange="toggleSubCatField()">
+                  <option value="3d-models">3D Models</option>
+                  <option value="3d-prints">3D Prints</option>
+                  <option value="2d-prints">2D Prints</option>
+                  <option value="2d-to-3d-ai">2D to 3D AI</option>
+                </select>
+              </div>
+              <div class="form-group" id="subCatWrap">
+                <label>3D Models Type</label>
+                <select id="pSubCat" class="form-control">
+                  <option value="mc-worlds">MC Worlds (.mcworld)</option>
+                  <option value="3d-models">3D Models / Assets</option>
+                  <option value="packs">Textures & Packs</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="form-group">
                 <label>Product Title</label>
-                <input type="text" id="pName" class="form-control" required placeholder="e.g. Gaming Mouse" />
+                <input type="text" id="pName" class="form-control" required placeholder="e.g. Custom MC Skyblock World" />
               </div>
               <div class="row">
                 <div class="form-group">
-                  <label>Price (€)</label>
-                  <input type="number" step="0.01" id="pPrice" class="form-control" required placeholder="25.00" />
+                  <label>Price (€ — put 0 for Free)</label>
+                  <input type="number" step="0.01" id="pPrice" class="form-control" required value="0" min="0" />
                 </div>
                 <div class="form-group">
                   <label>Stock Qty</label>
-                  <input type="number" id="pStock" class="form-control" required value="5" min="0" />
+                  <input type="number" id="pStock" class="form-control" required value="10" min="0" />
                 </div>
               </div>
             </div>
             <div class="form-group">
               <label>Description</label>
-              <textarea id="pDesc" class="form-control" rows="2" required placeholder="Condition, details..."></textarea>
+              <textarea id="pDesc" class="form-control" rows="2" required placeholder="Details, file type, size..."></textarea>
             </div>
             <div class="row">
               <div class="form-group">
-                <label>Image URL (optional)</label>
+                <label>Product Image URL (optional)</label>
                 <input type="url" id="pImgUrl" class="form-control" placeholder="https://..." />
               </div>
               <div class="form-group">
-                <label>OR Upload Image from Computer</label>
+                <label>OR Upload Image from Laptop</label>
                 <input type="file" id="pImgFile" class="form-control" accept="image/*" />
               </div>
             </div>
-            <div id="editImgHint" style="display:none; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-              Leave image fields blank to keep the current photo.
+            <div class="row">
+              <div class="form-group">
+                <label>Download Link (Google Drive / MediaFire URL)</label>
+                <input type="url" id="pDlUrl" class="form-control" placeholder="Optional for MC Worlds / 3D files" />
+              </div>
+              <div class="form-group">
+                <label>OR Upload Small File (&lt;650KB: .obj, .mcworld)</label>
+                <input type="file" id="pDlFile" class="form-control" />
+              </div>
             </div>
-            <button type="submit" id="productFormSubmitBtn" class="btn btn-primary">Add Product to Store</button>
+            <div id="editImgHint" style="display:none; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+              Leave image/file inputs blank to keep the current ones.
+            </div>
+            <button type="submit" id="productFormSubmitBtn" class="btn btn-primary">Add Product</button>
           </form>
 
           <h4 style="margin:16px 0 8px;">Posted Products</h4>
           <div id="adminProductList"></div>
         `;
+        toggleSubCatField();
         renderAdminProductList();
       }
 
@@ -1120,8 +1547,14 @@
                 <input type="text" id="siteName" class="form-control" value="${esc(state.site.name)}" required />
               </div>
               <div class="form-group">
-                <label>Theme Color</label>
-                <input type="color" id="siteAccent" class="form-control" style="height:40px; padding:3px;" value="${esc(state.site.accent)}" />
+                <label>Default Website Theme (for new visitors)</label>
+                <select id="siteDefaultTheme" class="form-control">
+                  <option value="default" ${state.site.defaultTheme === 'default' ? 'selected' : ''}>Clean Default</option>
+                  <option value="winter" ${state.site.defaultTheme === 'winter' ? 'selected' : ''}>Winter</option>
+                  <option value="summer" ${state.site.defaultTheme === 'summer' ? 'selected' : ''}>Summer</option>
+                  <option value="fall" ${state.site.defaultTheme === 'fall' ? 'selected' : ''}>Fall</option>
+                  <option value="christmas" ${state.site.defaultTheme === 'christmas' ? 'selected' : ''}>Christmas</option>
+                </select>
               </div>
             </div>
             <div class="form-group">
@@ -1133,7 +1566,7 @@
               <input type="text" id="siteAddr" class="form-control" value="${esc(state.site.address)}" required />
             </div>
             <div class="form-group">
-              <label>Click on the Map to Set Pickup Pin (Lat: <span id="latDisp">${state.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${state.site.lng.toFixed(4)}</span>)</label>
+              <label>Click Map to Set Pickup Pin (Lat: <span id="latDisp">${state.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${state.site.lng.toFixed(4)}</span>)</label>
               <div id="adminMap" class="map-box"></div>
             </div>
             <input type="hidden" id="siteLat" value="${state.site.lat}" />
@@ -1143,6 +1576,12 @@
         `;
         initAdminPickerMap();
       }
+    }
+
+    function toggleSubCatField() {
+      const cat = document.getElementById("pCat")?.value;
+      const wrap = document.getElementById("subCatWrap");
+      if (wrap) wrap.style.display = cat === "3d-models" ? "block" : "none";
     }
 
     function renderAdminProductList() {
@@ -1157,8 +1596,10 @@
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="${esc(p.image)}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />
             <div>
-              <strong>${esc(p.name)}</strong> — €${Number(p.price).toFixed(2)}<br/>
-              <span style="font-size:0.82rem; color:var(--muted);">Stock: ${p.stock}</span>
+              <strong>${esc(p.name)}</strong> (${esc(CATEGORY_LABELS[p.category] || "Store")})<br/>
+              <span style="font-size:0.82rem; color:var(--muted);">
+                ${Number(p.price) === 0 ? "FREE" : "€" + Number(p.price).toFixed(2)} • Stock: ${p.stock}
+              </span>
             </div>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -1176,18 +1617,25 @@
       if (!p) return;
       editingProductId = p.id;
       editingExistingImage = p.image || "";
+      editingExistingDownloadData = p.downloadData || "";
+      editingExistingDownloadName = p.downloadFilename || "";
 
       document.getElementById("productFormHeading").textContent = "Editing: " + p.name;
       document.getElementById("productFormSubmitBtn").textContent = "Save Changes";
       document.getElementById("cancelEditBtn").style.display = "inline-flex";
       document.getElementById("editImgHint").style.display = "block";
 
+      document.getElementById("pCat").value = p.category || "3d-prints";
+      toggleSubCatField();
+      document.getElementById("pSubCat").value = p.subCategory || "mc-worlds";
       document.getElementById("pName").value = p.name;
       document.getElementById("pPrice").value = p.price;
       document.getElementById("pStock").value = p.stock;
       document.getElementById("pDesc").value = p.desc;
       document.getElementById("pImgUrl").value = (p.image && p.image.startsWith("http")) ? p.image : "";
+      document.getElementById("pDlUrl").value = p.downloadUrl || "";
       document.getElementById("pImgFile").value = "";
+      document.getElementById("pDlFile").value = "";
 
       document.getElementById("adminProductForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -1195,22 +1643,25 @@
     function cancelEditProduct() {
       editingProductId = null;
       editingExistingImage = "";
+      editingExistingDownloadData = "";
+      editingExistingDownloadName = "";
       document.getElementById("adminProductForm").reset();
-      document.getElementById("pStock").value = 5;
+      document.getElementById("pStock").value = 10;
+      document.getElementById("pPrice").value = 0;
       document.getElementById("productFormHeading").textContent = "Add New Product";
-      document.getElementById("productFormSubmitBtn").textContent = "Add Product to Store";
+      document.getElementById("productFormSubmitBtn").textContent = "Add Product";
       document.getElementById("cancelEditBtn").style.display = "none";
       document.getElementById("editImgHint").style.display = "none";
+      toggleSubCatField();
     }
 
-    function resizeImageFile(file) {
+    function resizeImageFile(file, maxW = 600) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement("canvas");
-            const maxW = 600;
             const scale = Math.min(1, maxW / img.width);
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
@@ -1223,35 +1674,58 @@
       });
     }
 
+    function readRawFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function saveProductForm(e) {
       e.preventDefault();
+      const category = document.getElementById("pCat").value;
+      const subCategory = category === "3d-models" ? document.getElementById("pSubCat").value : "";
       const name = document.getElementById("pName").value.trim();
       const price = parseFloat(document.getElementById("pPrice").value);
       const stock = parseInt(document.getElementById("pStock").value, 10);
       const desc = document.getElementById("pDesc").value.trim();
-      const url = document.getElementById("pImgUrl").value.trim();
-      const fileInput = document.getElementById("pImgFile");
+      const imgUrl = document.getElementById("pImgUrl").value.trim();
+      const imgFile = document.getElementById("pImgFile");
+      const dlUrl = document.getElementById("pDlUrl").value.trim();
+      const dlFile = document.getElementById("pDlFile");
 
       let image = editingProductId
-        ? (url || editingExistingImage || makeSvgImg(name.slice(0, 12), "#3b82f6"))
-        : (url || makeSvgImg(name.slice(0, 12), "#3b82f6"));
+        ? (imgUrl || editingExistingImage || makeSvgImg(name.slice(0, 12), "#3b82f6"))
+        : (imgUrl || makeSvgImg(name.slice(0, 12), "#3b82f6"));
 
-      if (fileInput.files && fileInput.files[0]) {
-        image = await resizeImageFile(fileInput.files[0]);
+      if (imgFile.files && imgFile.files[0]) {
+        image = await resizeImageFile(imgFile.files[0], 600);
+      }
+
+      let downloadData = editingProductId ? editingExistingDownloadData : "";
+      let downloadFilename = editingProductId ? editingExistingDownloadName : "";
+
+      if (dlFile.files && dlFile.files[0]) {
+        if (dlFile.files[0].size > 650 * 1024) {
+          return showToast("File > 650KB! Upload large .mcworld/.zip to Google Drive and paste the link instead.", "error");
+        }
+        downloadData = await readRawFile(dlFile.files[0]);
+        downloadFilename = dlFile.files[0].name;
       }
 
       const existing = editingProductId ? state.products.find(x => x.id === editingProductId) : null;
-
       const prod = {
         id: editingProductId || ("p_" + Date.now()),
-        name, price, stock, desc, image,
+        category, subCategory, name, price, stock, desc, image,
+        downloadUrl: dlUrl, downloadData, downloadFilename,
         createdAt: existing ? (existing.createdAt || Date.now()) : Date.now()
       };
 
       const wasEditing = Boolean(editingProductId);
       await dbSaveProduct(prod);
       cancelEditProduct();
-      renderStore();
+      renderMainView();
       renderAdminProductList();
       showToast(wasEditing ? "Product updated!" : "Product added!", "success");
     }
@@ -1261,7 +1735,7 @@
       if (!p) return;
       p.stock = Math.max(0, p.stock + delta);
       await dbSaveProduct(p);
-      renderStore();
+      renderMainView();
       renderAdminProductList();
     }
 
@@ -1269,7 +1743,7 @@
       if (!confirm("Delete this product?")) return;
       if (editingProductId === id) cancelEditProduct();
       await dbDeleteProduct(id);
-      renderStore();
+      renderMainView();
       renderAdminProductList();
       showToast("Product deleted.");
     }
@@ -1292,7 +1766,7 @@
       o.userSeen = false;
 
       await dbSaveOrder(o);
-      renderStore();
+      renderMainView();
       openAdminTab("orders");
       showToast("Order accepted & location sent!", "success");
     }
@@ -1305,7 +1779,7 @@
       o.adminMessage = reason;
       o.userSeen = false;
       await dbSaveOrder(o);
-      renderStore();
+      renderMainView();
       openAdminTab("orders");
       showToast("Order declined.");
     }
@@ -1314,14 +1788,14 @@
       e.preventDefault();
       const updated = {
         name: document.getElementById("siteName").value.trim(),
-        accent: document.getElementById("siteAccent").value,
+        defaultTheme: document.getElementById("siteDefaultTheme").value,
         tagline: document.getElementById("siteTagline").value.trim(),
         address: document.getElementById("siteAddr").value.trim(),
         lat: parseFloat(document.getElementById("siteLat").value),
         lng: parseFloat(document.getElementById("siteLng").value)
       };
       await dbSaveSite(updated);
-      renderStore();
+      renderMainView();
       showToast("Website & Map saved!", "success");
     }
 
@@ -1366,7 +1840,6 @@
       }, 60);
     }
 
-    // --- MODAL HELPERS ---
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
