@@ -3,10 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CleanTrade — Local Marketplace</title>
-  <!-- Interactive Map Library (Free, no API key needed) -->
+  <title>PS — Marketplace</title>
+
+  <!-- Interactive Map (Free, no API key needed) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Firebase SDK (Real-time sync across laptops & phones) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+
   <style>
     :root {
       --accent: #2563eb;
@@ -19,28 +25,70 @@
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
-      --radius: 12px;
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
     button { cursor: pointer; font-family: inherit; }
     input, textarea, select { font-family: inherit; }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     /* Navbar */
     header {
       position: sticky; top: 0; z-index: 100;
-      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      transition: box-shadow 0.25s ease;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 800; color: var(--text); text-decoration: none; cursor: pointer; }
-    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 900;
+      color: var(--text); cursor: pointer; letter-spacing: -0.02em;
+      transition: transform 0.2s ease;
+    }
+    .brand:hover { transform: scale(1.03); }
+    .brand-dot {
+      width: 13px; height: 13px; border-radius: 50%; background: var(--accent);
+      display: inline-block; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+      transition: background 0.3s ease;
+    }
     .search-bar {
       flex: 1; max-width: 480px; min-width: 200px;
       display: flex; align-items: center; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 99px; padding: 6px 14px;
+      border: 1px solid var(--border); border-radius: 99px; padding: 7px 16px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .search-bar:focus-within {
+      background: #fff; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .search-bar input {
       border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem;
@@ -49,20 +97,26 @@
 
     /* Buttons & Badges */
     .btn {
-      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-weight: 600; font-size: 0.88rem;
-      transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn:hover { background: #f1f5f9; }
+    .btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.96); }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45); }
     .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success:hover { filter: brightness(1.06); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger:hover { filter: brightness(1.06); }
+    .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-sm { padding: 5px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
     .badge {
-      padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; display: inline-block;
+      padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; display: inline-block;
     }
     .badge-pending { background: #fef3c7; color: #92400e; }
     .badge-accepted { background: #dcfce7; color: #166534; }
@@ -70,64 +124,83 @@
     .badge-count {
       background: var(--danger); color: #fff; border-radius: 99px;
       padding: 1px 6px; font-size: 0.72rem; margin-left: 2px;
+      animation: pulseBadge 1.8s infinite ease-in-out;
     }
 
     /* Hero */
     .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
     .hero {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 28px 32px; margin-bottom: 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 32px; margin-bottom: 26px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .hero h1 { font-size: 1.75rem; margin-bottom: 4px; }
+    .hero h1 { font-size: 1.85rem; margin-bottom: 4px; letter-spacing: -0.02em; }
     .hero p { color: var(--muted); font-size: 0.98rem; }
 
-    /* Product Grid */
+    /* Product Grid & Cards */
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 22px;
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s;
+      overflow: hidden; display: flex; flex-direction: column;
+      opacity: 0; animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -10px rgba(0,0,0,0.08); }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 35px -12px rgba(15, 23, 42, 0.14);
+      border-color: #cbd5e1;
+    }
+    .card-img-wrap { overflow: hidden; height: 195px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
     .card-img {
-      width: 100%; height: 190px; object-fit: cover; background: #f1f5f9; border-bottom: 1px solid var(--border);
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .card:hover .card-img { transform: scale(1.07); }
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-    .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
-    .card-desc { color: var(--muted); font-size: 0.86rem; margin-bottom: 12px; flex: 1; }
+    .card-title { font-weight: 700; font-size: 1.06rem; margin-bottom: 4px; }
+    .card-desc { color: var(--muted); font-size: 0.86rem; margin-bottom: 14px; flex: 1; }
     .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .price { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+    .price { font-size: 1.22rem; font-weight: 800; color: var(--text); }
     .stock { font-size: 0.8rem; font-weight: 600; color: var(--success); }
     .stock.out { color: var(--danger); }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 200;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); z-index: 200;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .modal {
-      background: var(--card); border-radius: 16px; width: 100%; max-width: 760px;
-      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      background: var(--card); border-radius: 18px; width: 100%; max-width: 780px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.24);
+      animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .modal-sm { max-width: 440px; }
+    .modal.shake { animation: shake 0.35s ease; }
     .modal-header {
       padding: 16px 22px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); z-index: 10;
     }
     .modal-body { padding: 22px; }
-    .close-btn { background: none; border: none; font-size: 1.4rem; color: var(--muted); }
+    .close-btn {
+      background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%;
+      font-size: 1.2rem; color: var(--muted); display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+    }
+    .close-btn:hover { background: #e2e8f0; color: var(--text); transform: rotate(90deg); }
 
     /* Forms */
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
     .form-control {
-      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.92rem; background: #fff;
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 0.92rem; background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .form-control:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
@@ -135,20 +208,40 @@
     .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
     .tab-btn {
       padding: 8px 14px; border: none; background: none; font-weight: 600;
-      color: var(--muted); border-bottom: 2px solid transparent;
+      color: var(--muted); border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s;
     }
+    .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* Lists & Maps */
     .list-item {
-      border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fcfcfd;
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fcfcfd;
+      animation: fadeSlideUp 0.25s ease;
     }
     .map-box { width: 100%; height: 260px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; z-index: 1; }
     .info-box {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-      padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 14px;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px;
+    }
+    .warn-box {
+      background: #fefce8; border: 1px solid #fde047; color: #854d0e;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px;
     }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+
+    /* Toast Notifications */
+    #toastWrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 500;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto; max-width: 320px;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
   </style>
 </head>
 <body>
@@ -157,7 +250,7 @@
   <header>
     <div class="brand" onclick="renderStore()">
       <span class="brand-dot"></span>
-      <span id="navBrandName">CleanTrade</span>
+      <span id="navBrandName">PS</span>
     </div>
 
     <div class="search-bar">
@@ -171,7 +264,7 @@
   <main class="container">
     <section class="hero">
       <div>
-        <h1 id="heroTitle">Welcome to CleanTrade</h1>
+        <h1 id="heroTitle">Welcome to PS</h1>
         <p id="heroTagline">Request items online, get pickup details, and trade safely in person.</p>
       </div>
       <div id="heroStatus"></div>
@@ -180,7 +273,7 @@
     <div id="productGrid" class="grid"></div>
   </main>
 
-  <!-- LOGIN / REGISTER MODAL -->
+  <!-- REGULAR USER LOGIN / REGISTER MODAL -->
   <div id="authModal" class="modal-backdrop">
     <div class="modal modal-sm">
       <div class="modal-header">
@@ -188,11 +281,6 @@
         <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="info-box">
-          <strong>Test Accounts:</strong><br/>
-          Admin: <code>admin@store.com</code> / <code>admin123</code><br/>
-          Buyer: <code>alex@example.com</code> / <code>user123</code>
-        </div>
         <div class="tabs">
           <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthMode('login')">Login</button>
           <button class="tab-btn" id="tabRegisterBtn" onclick="switchAuthMode('register')">Create Account</button>
@@ -223,6 +311,25 @@
     </div>
   </div>
 
+  <!-- SECRET ADMIN LOGIN MODAL (Alt + K) -->
+  <div id="secretAdminModal" class="modal-backdrop">
+    <div class="modal modal-sm" id="secretAdminBox">
+      <div class="modal-header" style="background:#0f172a; color:#fff; border-bottom-color:#1e293b;">
+        <h3>🔐 Admin Access</h3>
+        <button class="close-btn" style="background:#1e293b; color:#cbd5e1;" onclick="closeModal('secretAdminModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleSecretAdminLogin(event)">
+          <div class="form-group">
+            <label>Enter Admin Password</label>
+            <input type="password" id="secretAdminPass" class="form-control" required placeholder="••••••••••" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-dark" style="width:100%; justify-content:center;">Unlock Admin Panel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- BUY / TRADE REQUEST MODAL -->
   <div id="orderModal" class="modal-backdrop">
     <div class="modal modal-sm">
@@ -234,7 +341,7 @@
     </div>
   </div>
 
-  <!-- USER ACCOUNT MODAL (Orders, Settings, Business) -->
+  <!-- USER ACCOUNT MODAL -->
   <div id="accountModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -256,7 +363,10 @@
   <div id="adminModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3>Admin Dashboard</h3>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <h3>PS Admin Dashboard</h3>
+          <span id="syncStatusPill" class="badge"></span>
+        </div>
         <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
       </div>
       <div class="modal-body">
@@ -270,8 +380,26 @@
     </div>
   </div>
 
+  <div id="toastWrap"></div>
+
   <script>
-    // Helper: Generate clean SVG starter product images so they never break
+    // =========================================================================
+    // 1. PASTE YOUR FIREBASE CONFIG HERE TO SYNC ACROSS ALL LAPTOPS & PHONES!
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "PASTE_YOUR_API_KEY_HERE",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN_HERE",
+      projectId: "PASTE_YOUR_PROJECT_ID_HERE",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET_HERE",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
+      appId: "PASTE_YOUR_APP_ID_HERE"
+    };
+
+    const ADMIN_SECRET_PASS = "jhonnydied";
+    const LOCAL_DB_KEY = "ps_store_db_v2";
+    const SESSION_USER_KEY = "ps_user_id";
+    const SESSION_ADMIN_KEY = "ps_admin_unlocked";
+
     function makeSvgImg(label, color) {
       const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'>
         <rect width='100%' height='100%' fill='${color}'/>
@@ -280,114 +408,288 @@
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
-    const STORAGE_KEY = "cleantrade_db_v1";
-    const SESSION_KEY = "cleantrade_user_id";
-
-    const DEFAULT_DB = {
-      site: {
-        name: "CleanTrade",
-        tagline: "Request items online, get pickup details, and trade safely in person.",
-        accent: "#2563eb",
-        lat: 52.3676,
-        lng: 4.9041,
-        address: "Amsterdam Central Station — Main Hall Info Desk"
-      },
-      users: [
-        {
-          id: "u_admin", name: "Store Admin", email: "admin@store.com", password: "admin123",
-          role: "admin", contact: "@storeadmin",
-          isBusiness: true, businessName: "CleanTrade Official", businessBio: "Verified storefront owner."
-        },
-        {
-          id: "u_alex", name: "Alex Buyer", email: "alex@example.com", password: "user123",
-          role: "user", contact: "Discord: alex#9901",
-          isBusiness: false, businessName: "", businessBio: ""
-        }
-      ],
-      products: [
-        { id: "p1", name: "Wireless Headphones", price: 45, stock: 5, desc: "Clean sound, lightly used, comes with USB-C cable.", image: makeSvgImg("Headphones", "#3b82f6") },
-        { id: "p2", name: "Mechanical Keyboard", price: 60, stock: 3, desc: "Compact 65% keyboard with tactile switches.", image: makeSvgImg("Keyboard", "#6366f1") },
-        { id: "p3", name: "Minimalist Backpack", price: 30, stock: 8, desc: "Water-resistant daily backpack, 15-inch laptop sleeve.", image: makeSvgImg("Backpack", "#0ea5e9") },
-        { id: "p4", name: "Smart Desk Lamp", price: 22, stock: 0, desc: "Dimmable warm/cool LED lamp.", image: makeSvgImg("Desk Lamp", "#64748b") }
-      ],
-      orders: []
+    const DEFAULT_SITE = {
+      name: "PS",
+      tagline: "Request items online, get pickup details, and trade safely in person.",
+      accent: "#2563eb",
+      lat: 52.3676,
+      lng: 4.9041,
+      address: "Amsterdam Central Station — Main Hall Info Desk"
     };
 
-    let db = loadDB();
-    let currentUserId = localStorage.getItem(SESSION_KEY) || null;
+    const DEFAULT_PRODUCTS = [
+      { id: "p1", name: "Wireless Headphones", price: 45, stock: 5, desc: "Clean sound, lightly used, comes with USB-C cable.", image: makeSvgImg("Headphones", "#3b82f6"), createdAt: 4 },
+      { id: "p2", name: "Mechanical Keyboard", price: 60, stock: 3, desc: "Compact 65% keyboard with tactile switches.", image: makeSvgImg("Keyboard", "#6366f1"), createdAt: 3 },
+      { id: "p3", name: "Minimalist Backpack", price: 30, stock: 8, desc: "Water-resistant daily backpack, 15-inch laptop sleeve.", image: makeSvgImg("Backpack", "#0ea5e9"), createdAt: 2 },
+      { id: "p4", name: "Smart Desk Lamp", price: 22, stock: 0, desc: "Dimmable warm/cool LED lamp.", image: makeSvgImg("Desk Lamp", "#64748b"), createdAt: 1 }
+    ];
+
+    let state = {
+      site: { ...DEFAULT_SITE },
+      products: [...DEFAULT_PRODUCTS],
+      orders: [],
+      users: []
+    };
+
+    let fs = null;
+    let usingFirebase = false;
+    let currentUserId = localStorage.getItem(SESSION_USER_KEY) || null;
+    let isAdminUnlocked = sessionStorage.getItem(SESSION_ADMIN_KEY) === "1";
     let authMode = "login";
+    let editingProductId = null;
+    let editingExistingImage = "";
     let activeLeafletMaps = [];
+    let currentAdminTab = "orders";
+    let currentAccountTab = "orders";
 
-    function loadDB() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
-      return JSON.parse(JSON.stringify(DEFAULT_DB));
-    }
-
-    function saveDB() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      } catch (e) {
-        alert("Storage limit reached! Try deleting old products or using Image URLs instead of large uploaded files.");
-      }
-    }
-
-    function getCurrentUser() {
-      return db.users.find(u => u.id === currentUserId) || null;
+    // --- TOAST NOTIFICATIONS ---
+    function showToast(msg, type = "") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = "opacity 0.25s, transform 0.25s";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(10px)";
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
     }
 
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function applySiteTheme() {
-      document.documentElement.style.setProperty("--accent", db.site.accent || "#2563eb");
-      document.getElementById("navBrandName").textContent = db.site.name;
-      document.getElementById("heroTitle").textContent = "Welcome to " + db.site.name;
-      document.getElementById("heroTagline").textContent = db.site.tagline;
-      document.title = db.site.name + " — Marketplace";
+    // --- DATABASE LAYER (FIREBASE + LOCAL FALLBACK) ---
+    async function initDatabase() {
+      const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_YOUR") && typeof firebase !== "undefined";
+
+      if (isConfigured) {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          fs = firebase.firestore();
+          usingFirebase = true;
+          await seedFirebaseIfEmpty();
+          startFirebaseListeners();
+          return;
+        } catch (err) {
+          console.error("Firebase init failed, falling back to local mode:", err);
+          showToast("Firebase error — running in Local Mode", "error");
+        }
+      }
+
+      // Local Mode fallback
+      usingFirebase = false;
+      try {
+        const saved = localStorage.getItem(LOCAL_DB_KEY);
+        if (saved) {
+          state = JSON.parse(saved);
+        } else {
+          saveLocal();
+        }
+      } catch (e) {}
+      renderStore();
     }
 
-    // --- RENDER NAVBAR & STORE ---
+    function saveLocal() {
+      if (usingFirebase) return;
+      try {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Browser storage full! Use Image URLs instead.", "error");
+      }
+    }
+
+    async function seedFirebaseIfEmpty() {
+      const siteDoc = await fs.collection("ps_settings").doc("site").get();
+      if (!siteDoc.exists) {
+        await fs.collection("ps_settings").doc("site").set(DEFAULT_SITE);
+        const prodSnap = await fs.collection("ps_products").limit(1).get();
+        if (prodSnap.empty) {
+          for (const p of DEFAULT_PRODUCTS) {
+            await fs.collection("ps_products").doc(p.id).set(p);
+          }
+        }
+      }
+    }
+
+    function startFirebaseListeners() {
+      fs.collection("ps_settings").doc("site").onSnapshot(doc => {
+        if (doc.exists) {
+          state.site = { ...DEFAULT_SITE, ...doc.data() };
+          renderStore();
+        }
+      });
+
+      fs.collection("ps_products").onSnapshot(snap => {
+        state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderStore();
+        if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "products") {
+          renderAdminProductList();
+        }
+      });
+
+      fs.collection("ps_orders").onSnapshot(snap => {
+        state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+        renderNav();
+        if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "orders") {
+          const box = document.getElementById("adminTabContent");
+          if (!box.contains(document.activeElement)) {
+            openAdminTab("orders");
+          }
+        }
+        if (document.getElementById("accountModal").classList.contains("open") && currentAccountTab === "orders") {
+          openAccountTab("orders");
+        }
+      });
+
+      fs.collection("ps_users").onSnapshot(snap => {
+        state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNav();
+      });
+    }
+
+    async function dbSaveSite(siteObj) {
+      state.site = siteObj;
+      if (usingFirebase) await fs.collection("ps_settings").doc("site").set(siteObj);
+      else saveLocal();
+    }
+
+    async function dbSaveProduct(prod) {
+      if (usingFirebase) {
+        await fs.collection("ps_products").doc(prod.id).set(prod);
+      } else {
+        const idx = state.products.findIndex(x => x.id === prod.id);
+        if (idx >= 0) state.products[idx] = prod;
+        else state.products.unshift(prod);
+        saveLocal();
+      }
+    }
+
+    async function dbDeleteProduct(id) {
+      if (usingFirebase) {
+        await fs.collection("ps_products").doc(id).delete();
+      } else {
+        state.products = state.products.filter(x => x.id !== id);
+        saveLocal();
+      }
+    }
+
+    async function dbSaveOrder(order) {
+      if (usingFirebase) {
+        await fs.collection("ps_orders").doc(order.id).set(order);
+      } else {
+        const idx = state.orders.findIndex(x => x.id === order.id);
+        if (idx >= 0) state.orders[idx] = order;
+        else state.orders.unshift(order);
+        saveLocal();
+      }
+    }
+
+    async function dbSaveUser(user) {
+      if (usingFirebase) {
+        await fs.collection("ps_users").doc(user.id).set(user);
+      } else {
+        const idx = state.users.findIndex(x => x.id === user.id);
+        if (idx >= 0) state.users[idx] = user;
+        else state.users.push(user);
+        saveLocal();
+      }
+    }
+
+    // --- SECRET ADMIN SHORTCUT (Alt + K) ---
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && (e.code === "KeyK" || e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        if (isAdminUnlocked) {
+          openAdminModal();
+        } else {
+          document.getElementById("secretAdminPass").value = "";
+          openModal("secretAdminModal");
+          setTimeout(() => document.getElementById("secretAdminPass").focus(), 100);
+        }
+      }
+    });
+
+    function handleSecretAdminLogin(e) {
+      e.preventDefault();
+      const entered = document.getElementById("secretAdminPass").value;
+      if (entered === ADMIN_SECRET_PASS) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(SESSION_ADMIN_KEY, "1");
+        closeModal("secretAdminModal");
+        showToast("Admin mode unlocked!", "success");
+        renderStore();
+        openAdminModal();
+      } else {
+        const box = document.getElementById("secretAdminBox");
+        box.classList.remove("shake");
+        void box.offsetWidth;
+        box.classList.add("shake");
+        showToast("Wrong admin password!", "error");
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(SESSION_ADMIN_KEY);
+      closeModal("adminModal");
+      showToast("Admin locked.");
+      renderStore();
+    }
+
+    // --- STORE RENDERING ---
+    function getCurrentUser() {
+      return state.users.find(u => u.id === currentUserId) || null;
+    }
+
+    function applySiteTheme() {
+      document.documentElement.style.setProperty("--accent", state.site.accent || "#2563eb");
+      document.getElementById("navBrandName").textContent = state.site.name;
+      document.getElementById("heroTitle").textContent = "Welcome to " + state.site.name;
+      document.getElementById("heroTagline").textContent = state.site.tagline;
+      document.title = state.site.name + " — Marketplace";
+    }
+
     function renderNav() {
       const user = getCurrentUser();
       const nav = document.getElementById("navActions");
       const heroStatus = document.getElementById("heroStatus");
+      const pendingAdminOrders = state.orders.filter(o => o.status === "pending").length;
+
+      let html = "";
 
       if (!user) {
-        nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('authModal')">Login / Sign Up</button>`;
+        html += `<button class="btn btn-primary" onclick="openModal('authModal')">Login / Sign Up</button>`;
         heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">Log in to request items</span>`;
-        return;
+      } else {
+        const myUpdatedOrders = state.orders.filter(o => o.userId === user.id && o.status === "accepted" && !o.userSeen).length;
+        html += `
+          <button class="btn" onclick="openAccountModal()">
+            Account (${esc(user.name)})
+            ${myUpdatedOrders > 0 ? `<span class="badge-count">${myUpdatedOrders}</span>` : ""}
+          </button>
+          <button class="btn" onclick="logout()">Logout</button>
+        `;
+        heroStatus.innerHTML = user.isBusiness
+          ? `<span class="badge badge-accepted">Business Account: ${esc(user.businessName || user.name)}</span>`
+          : `<span style="font-size:0.85rem;color:var(--muted);">Logged in as <strong>${esc(user.name)}</strong></span>`;
       }
 
-      const myUpdatedOrders = db.orders.filter(o => o.userId === user.id && o.status === "accepted" && !o.userSeen).length;
-      const pendingAdminOrders = db.orders.filter(o => o.status === "pending").length;
-
-      let html = `
-        <button class="btn" onclick="openAccountModal()">
-          Account (${esc(user.name)})
-          ${myUpdatedOrders > 0 ? `<span class="badge-count">${myUpdatedOrders}</span>` : ""}
-        </button>
-      `;
-
-      if (user.role === "admin") {
+      if (isAdminUnlocked) {
         html += `
-          <button class="btn btn-primary" onclick="openAdminModal()">
+          <button class="btn btn-dark" onclick="openAdminModal()">
             Admin Panel
             ${pendingAdminOrders > 0 ? `<span class="badge-count">${pendingAdminOrders}</span>` : ""}
           </button>
+          <button class="btn btn-sm" onclick="lockAdmin()" title="Lock Admin Mode">Lock</button>
         `;
       }
 
-      html += `<button class="btn" onclick="logout()">Logout</button>`;
       nav.innerHTML = html;
-
-      heroStatus.innerHTML = user.isBusiness
-        ? `<span class="badge badge-accepted">Business Account: ${esc(user.businessName || user.name)}</span>`
-        : `<span style="font-size:0.85rem;color:var(--muted);">Logged in as <strong>${esc(user.name)}</strong></span>`;
     }
 
     function renderStore() {
@@ -396,8 +698,8 @@
 
       const query = document.getElementById("searchInput").value.toLowerCase().trim();
       const grid = document.getElementById("productGrid");
-      const filtered = db.products.filter(p =>
-        p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query)
+      const filtered = state.products.filter(p =>
+        (p.name || "").toLowerCase().includes(query) || (p.desc || "").toLowerCase().includes(query)
       );
 
       if (filtered.length === 0) {
@@ -405,9 +707,11 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
-        <div class="card">
-          <img class="card-img" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.src='${makeSvgImg('No Image', '#94a3b8')}'" />
+      grid.innerHTML = filtered.map((p, idx) => `
+        <div class="card" style="animation-delay: ${Math.min(idx * 0.05, 0.4)}s;">
+          <div class="card-img-wrap">
+            <img class="card-img" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.src='${makeSvgImg('No Image', '#94a3b8')}'" />
+          </div>
           <div class="card-body">
             <div class="card-title">${esc(p.name)}</div>
             <div class="card-desc">${esc(p.desc)}</div>
@@ -427,7 +731,7 @@
       `).join("");
     }
 
-    // --- AUTHENTICATION ---
+    // --- REGULAR USER AUTH ---
     function switchAuthMode(mode) {
       authMode = mode;
       document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
@@ -437,42 +741,44 @@
       document.getElementById("authSubmitBtn").textContent = mode === "register" ? "Register & Sign In" : "Sign In";
     }
 
-    function handleAuth(e) {
+    async function handleAuth(e) {
       e.preventDefault();
       const email = document.getElementById("authEmail").value.trim().toLowerCase();
       const password = document.getElementById("authPassword").value;
 
       if (authMode === "login") {
-        const user = db.users.find(u => u.email.toLowerCase() === email && u.password === password);
-        if (!user) return alert("Wrong email or password!");
+        const user = state.users.find(u => u.email.toLowerCase() === email && u.password === password);
+        if (!user) return showToast("Wrong email or password!", "error");
         currentUserId = user.id;
-        localStorage.setItem(SESSION_KEY, user.id);
+        localStorage.setItem(SESSION_USER_KEY, user.id);
         closeModal("authModal");
+        showToast("Welcome back, " + user.name + "!", "success");
         renderStore();
       } else {
         const name = document.getElementById("authName").value.trim();
         const contact = document.getElementById("authContact").value.trim();
-        if (!name) return alert("Please enter your name.");
-        if (db.users.some(u => u.email.toLowerCase() === email)) return alert("Email already registered!");
+        if (!name) return showToast("Please enter your name.", "error");
+        if (state.users.some(u => u.email.toLowerCase() === email)) return showToast("Email already registered!", "error");
 
         const newUser = {
           id: "u_" + Date.now(),
-          name, email, password, role: "user",
+          name, email, password,
           contact: contact || email,
           isBusiness: false, businessName: "", businessBio: ""
         };
-        db.users.push(newUser);
-        saveDB();
+        await dbSaveUser(newUser);
         currentUserId = newUser.id;
-        localStorage.setItem(SESSION_KEY, newUser.id);
+        localStorage.setItem(SESSION_USER_KEY, newUser.id);
         closeModal("authModal");
+        showToast("Account created!", "success");
         renderStore();
       }
     }
 
     function logout() {
       currentUserId = null;
-      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_USER_KEY);
+      showToast("Logged out.");
       renderStore();
     }
 
@@ -481,14 +787,15 @@
       const user = getCurrentUser();
       if (!user) {
         openModal("authModal");
+        showToast("Please sign in first to request an item.");
         return;
       }
-      const p = db.products.find(x => x.id === productId);
+      const p = state.products.find(x => x.id === productId);
       if (!p || p.stock <= 0) return;
 
       document.getElementById("orderModalBody").innerHTML = `
         <div class="info-box">
-          <strong>How this works:</strong> No money is charged online. This sends a trade request to the Admin. Once accepted, you'll receive the meetup location in your Account!
+          <strong>How this works:</strong> No money is charged online. This sends a trade request to Admin. Once accepted, you'll receive the meetup location in your Account!
         </div>
         <div style="margin-bottom:14px;">
           <strong>${esc(p.name)}</strong> — €${Number(p.price).toFixed(2)} (${p.stock} available)
@@ -502,22 +809,22 @@
             <label>Message to Seller / Preferred Time</label>
             <textarea id="orderNote" class="form-control" rows="3" placeholder="e.g. Can meet tomorrow around 4 PM..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Trade Request to Admin</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Trade Request</button>
         </form>
       `;
       openModal("orderModal");
     }
 
-    function submitOrder(e, productId) {
+    async function submitOrder(e, productId) {
       e.preventDefault();
       const user = getCurrentUser();
-      const p = db.products.find(x => x.id === productId);
+      const p = state.products.find(x => x.id === productId);
       const qty = parseInt(document.getElementById("orderQty").value, 10);
       const note = document.getElementById("orderNote").value.trim();
 
-      if (!p || qty < 1 || qty > p.stock) return alert("Invalid quantity.");
+      if (!p || qty < 1 || qty > p.stock) return showToast("Invalid quantity.", "error");
 
-      db.orders.unshift({
+      const order = {
         id: "ord_" + Date.now(),
         productId: p.id,
         productName: p.name,
@@ -529,22 +836,23 @@
         buyerContact: user.contact,
         buyerBusiness: user.isBusiness ? (user.businessName || "Business Account") : "Personal Account",
         buyerNote: note,
-        status: "pending", // pending | accepted | rejected
+        status: "pending",
         adminMessage: "",
         pickupAddress: "",
-        pickupLat: db.site.lat,
-        pickupLng: db.site.lng,
+        pickupLat: state.site.lat,
+        pickupLng: state.site.lng,
         userSeen: false,
-        createdAt: new Date().toLocaleString()
-      });
+        createdAt: new Date().toLocaleString(),
+        createdAtTs: Date.now()
+      };
 
-      saveDB();
+      await dbSaveOrder(order);
       closeModal("orderModal");
       renderStore();
-      alert("Request sent! Check 'Account > My Orders' once the Admin responds.");
+      showToast("Request sent! Check Account > My Orders.", "success");
     }
 
-    // --- USER ACCOUNT MODAL (Orders, Settings, Business) ---
+    // --- USER ACCOUNT MODAL ---
     function openAccountModal() {
       openModal("accountModal");
       const firstTab = document.querySelector("#accountModal .tab-btn");
@@ -552,18 +860,25 @@
     }
 
     function openAccountTab(tab, btnEl) {
-      document.querySelectorAll("#accountModal .tab-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
+      currentAccountTab = tab;
+      if (btnEl) {
+        document.querySelectorAll("#accountModal .tab-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
 
       const user = getCurrentUser();
+      if (!user) return closeModal("accountModal");
       const box = document.getElementById("accountTabContent");
       clearMaps();
 
       if (tab === "orders") {
-        const myOrders = db.orders.filter(o => o.userId === user.id);
-        // Mark seen
-        myOrders.forEach(o => { if (o.status !== "pending") o.userSeen = true; });
-        saveDB();
+        const myOrders = state.orders.filter(o => o.userId === user.id);
+        myOrders.forEach(async o => {
+          if (o.status !== "pending" && !o.userSeen) {
+            o.userSeen = true;
+            await dbSaveOrder(o);
+          }
+        });
         renderNav();
 
         if (myOrders.length === 0) {
@@ -585,7 +900,7 @@
             ` : ""}
 
             ${o.status === "accepted" ? `
-              <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;">
+              <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
                 <strong style="color:#166534;">Order Accepted! Pickup Details:</strong>
                 <p style="margin:4px 0; font-size:0.9rem;"><strong>Message from Admin:</strong> ${esc(o.adminMessage)}</p>
                 <p style="margin:4px 0; font-size:0.9rem;"><strong>Location:</strong> ${esc(o.pickupAddress)}</p>
@@ -594,14 +909,13 @@
             ` : ""}
 
             ${o.status === "rejected" ? `
-              <div style="margin-top:10px; padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; font-size:0.88rem;">
+              <div style="margin-top:10px; padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; color:#991b1b; font-size:0.88rem;">
                 <strong>Declined:</strong> ${esc(o.adminMessage || "Item unavailable.")}
               </div>
             ` : ""}
           </div>
         `).join("");
 
-        // Render maps for accepted orders
         myOrders.filter(o => o.status === "accepted").forEach(o => {
           initReadMap("userMap_" + o.id, o.pickupLat, o.pickupLng, o.pickupAddress);
         });
@@ -651,49 +965,65 @@
       }
     }
 
-    function saveUserSettings(e) {
+    async function saveUserSettings(e) {
       e.preventDefault();
       const user = getCurrentUser();
       user.name = document.getElementById("setName").value.trim();
       user.contact = document.getElementById("setContact").value.trim();
       const newPass = document.getElementById("setPass").value;
       if (newPass) user.password = newPass;
-      saveDB();
+      await dbSaveUser(user);
       renderStore();
-      alert("Settings saved!");
+      showToast("Settings saved!", "success");
     }
 
-    function saveBusinessSettings(e) {
+    async function saveBusinessSettings(e) {
       e.preventDefault();
       const user = getCurrentUser();
       user.isBusiness = document.getElementById("bizToggle").checked;
       user.businessName = document.getElementById("bizName").value.trim();
       user.businessBio = document.getElementById("bizBio").value.trim();
-      saveDB();
+      await dbSaveUser(user);
       renderStore();
-      alert("Business profile updated!");
+      showToast("Business profile updated!", "success");
     }
 
     // --- ADMIN PANEL ---
     function openAdminModal() {
+      if (!isAdminUnlocked) return;
+      const pill = document.getElementById("syncStatusPill");
+      if (usingFirebase) {
+        pill.className = "badge badge-accepted";
+        pill.textContent = "Live Cloud Sync";
+      } else {
+        pill.className = "badge badge-pending";
+        pill.textContent = "Local Mode";
+      }
       openModal("adminModal");
       const firstTab = document.querySelector("#adminModal .tab-btn");
       openAdminTab("orders", firstTab);
     }
 
     function openAdminTab(tab, btnEl) {
-      document.querySelectorAll("#adminModal .tab-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
+      currentAdminTab = tab;
+      if (btnEl) {
+        document.querySelectorAll("#adminModal .tab-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
 
       const box = document.getElementById("adminTabContent");
       clearMaps();
 
+      const syncWarn = !usingFirebase
+        ? `<div class="warn-box"><strong>Local Mode:</strong> Paste your Firebase config in <code>index.html</code> to sync changes to other laptops & phones.</div>`
+        : "";
+
       if (tab === "orders") {
-        if (db.orders.length === 0) {
-          box.innerHTML = `<div class="empty-state">No trade requests yet.</div>`;
+        if (state.orders.length === 0) {
+          box.innerHTML = syncWarn + `<div class="empty-state">No trade requests yet.</div>`;
           return;
         }
-        box.innerHTML = db.orders.map(o => `
+        box.innerHTML = syncWarn + state.orders.map(o => `
           <div class="list-item">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty).toFixed(2)}</strong>
@@ -708,12 +1038,12 @@
             ${o.status === "pending" ? `
               <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
                 <div class="form-group">
-                  <label>Confirmation Message to Buyer (where/when to meet)</label>
+                  <label>Confirmation Message to Buyer</label>
                   <input type="text" id="msg_${o.id}" class="form-control" value="Approved! Come pick it up tomorrow between 12:00 and 18:00." />
                 </div>
                 <div class="form-group">
                   <label>Pickup Address</label>
-                  <input type="text" id="addr_${o.id}" class="form-control" value="${esc(db.site.address)}" />
+                  <input type="text" id="addr_${o.id}" class="form-control" value="${esc(state.site.address)}" />
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <button class="btn btn-success btn-sm" onclick="acceptOrder('${o.id}')">Accept & Send Pickup Location</button>
@@ -730,9 +1060,14 @@
       }
 
       if (tab === "products") {
-        box.innerHTML = `
-          <form onsubmit="addProduct(event)" class="list-item" style="background:#f8fafc;">
-            <h4 style="margin-bottom:10px;">Add New Product</h4>
+        editingProductId = null;
+        editingExistingImage = "";
+        box.innerHTML = syncWarn + `
+          <form onsubmit="saveProductForm(event)" id="adminProductForm" class="list-item" style="background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h4 id="productFormHeading">Add New Product</h4>
+              <button type="button" id="cancelEditBtn" class="btn btn-sm" style="display:none;" onclick="cancelEditProduct()">Cancel Edit</button>
+            </div>
             <div class="row">
               <div class="form-group">
                 <label>Product Title</label>
@@ -763,56 +1098,45 @@
                 <input type="file" id="pImgFile" class="form-control" accept="image/*" />
               </div>
             </div>
-            <button type="submit" class="btn btn-primary">Add Product to Store</button>
+            <div id="editImgHint" style="display:none; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+              Leave image fields blank to keep the current photo.
+            </div>
+            <button type="submit" id="productFormSubmitBtn" class="btn btn-primary">Add Product to Store</button>
           </form>
 
-          <h4 style="margin:16px 0 8px;">Existing Products</h4>
-          ${db.products.map(p => `
-            <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <img src="${esc(p.image)}" style="width:48px; height:48px; object-fit:cover; border-radius:6px;" />
-                <div>
-                  <strong>${esc(p.name)}</strong> — €${Number(p.price).toFixed(2)}<br/>
-                  <span style="font-size:0.82rem; color:var(--muted);">Stock: ${p.stock}</span>
-                </div>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn btn-sm" onclick="editStock('${p.id}', 1)">+1 Stock</button>
-                <button class="btn btn-sm" onclick="editStock('${p.id}', -1)">-1 Stock</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
-              </div>
-            </div>
-          `).join("")}
+          <h4 style="margin:16px 0 8px;">Posted Products</h4>
+          <div id="adminProductList"></div>
         `;
+        renderAdminProductList();
       }
 
       if (tab === "site") {
-        box.innerHTML = `
+        box.innerHTML = syncWarn + `
           <form onsubmit="saveSiteSettings(event)">
             <div class="row">
               <div class="form-group">
                 <label>Website Name</label>
-                <input type="text" id="siteName" class="form-control" value="${esc(db.site.name)}" required />
+                <input type="text" id="siteName" class="form-control" value="${esc(state.site.name)}" required />
               </div>
               <div class="form-group">
                 <label>Theme Color</label>
-                <input type="color" id="siteAccent" class="form-control" style="height:40px; padding:3px;" value="${esc(db.site.accent)}" />
+                <input type="color" id="siteAccent" class="form-control" style="height:40px; padding:3px;" value="${esc(state.site.accent)}" />
               </div>
             </div>
             <div class="form-group">
               <label>Homepage Tagline</label>
-              <input type="text" id="siteTagline" class="form-control" value="${esc(db.site.tagline)}" required />
+              <input type="text" id="siteTagline" class="form-control" value="${esc(state.site.tagline)}" required />
             </div>
             <div class="form-group">
               <label>Default Meetup Address</label>
-              <input type="text" id="siteAddr" class="form-control" value="${esc(db.site.address)}" required />
+              <input type="text" id="siteAddr" class="form-control" value="${esc(state.site.address)}" required />
             </div>
             <div class="form-group">
-              <label>Click on the Map to Set Pickup Pin (Lat: <span id="latDisp">${db.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${db.site.lng.toFixed(4)}</span>)</label>
+              <label>Click on the Map to Set Pickup Pin (Lat: <span id="latDisp">${state.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${state.site.lng.toFixed(4)}</span>)</label>
               <div id="adminMap" class="map-box"></div>
             </div>
-            <input type="hidden" id="siteLat" value="${db.site.lat}" />
-            <input type="hidden" id="siteLng" value="${db.site.lng}" />
+            <input type="hidden" id="siteLat" value="${state.site.lat}" />
+            <input type="hidden" id="siteLng" value="${state.site.lng}" />
             <button type="submit" class="btn btn-primary">Save Website & Map</button>
           </form>
         `;
@@ -820,38 +1144,64 @@
       }
     }
 
-    function acceptOrder(orderId) {
-      const o = db.orders.find(x => x.id === orderId);
-      const p = db.products.find(x => x.id === o.productId);
-      if (!o) return;
-      if (p && p.stock < o.qty) return alert("Not enough stock left to accept this order!");
-
-      if (p) p.stock -= o.qty;
-      o.status = "accepted";
-      o.adminMessage = document.getElementById("msg_" + orderId).value.trim();
-      o.pickupAddress = document.getElementById("addr_" + orderId).value.trim();
-      o.pickupLat = db.site.lat;
-      o.pickupLng = db.site.lng;
-      o.userSeen = false;
-
-      saveDB();
-      renderStore();
-      openAdminTab("orders", document.querySelector("#adminModal .tab-btn"));
+    function renderAdminProductList() {
+      const list = document.getElementById("adminProductList");
+      if (!list) return;
+      if (state.products.length === 0) {
+        list.innerHTML = `<div class="empty-state">No products posted yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.products.map(p => `
+        <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${esc(p.image)}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />
+            <div>
+              <strong>${esc(p.name)}</strong> — €${Number(p.price).toFixed(2)}<br/>
+              <span style="font-size:0.82rem; color:var(--muted);">Stock: ${p.stock}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="startEditProduct('${p.id}')">Edit</button>
+            <button class="btn btn-sm" onclick="editStock('${p.id}', 1)">+1</button>
+            <button class="btn btn-sm" onclick="editStock('${p.id}', -1)">-1</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function rejectOrder(orderId) {
-      const o = db.orders.find(x => x.id === orderId);
-      const reason = prompt("Reason for declining (optional):", "Sorry, currently unavailable.");
-      if (reason === null) return;
-      o.status = "rejected";
-      o.adminMessage = reason;
-      o.userSeen = false;
-      saveDB();
-      renderStore();
-      openAdminTab("orders", document.querySelector("#adminModal .tab-btn"));
+    function startEditProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      editingProductId = p.id;
+      editingExistingImage = p.image || "";
+
+      document.getElementById("productFormHeading").textContent = "Editing: " + p.name;
+      document.getElementById("productFormSubmitBtn").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("editImgHint").style.display = "block";
+
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pPrice").value = p.price;
+      document.getElementById("pStock").value = p.stock;
+      document.getElementById("pDesc").value = p.desc;
+      document.getElementById("pImgUrl").value = (p.image && p.image.startsWith("http")) ? p.image : "";
+      document.getElementById("pImgFile").value = "";
+
+      document.getElementById("adminProductForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // Resize uploaded images so they fit nicely in browser storage
+    function cancelEditProduct() {
+      editingProductId = null;
+      editingExistingImage = "";
+      document.getElementById("adminProductForm").reset();
+      document.getElementById("pStock").value = 5;
+      document.getElementById("productFormHeading").textContent = "Add New Product";
+      document.getElementById("productFormSubmitBtn").textContent = "Add Product to Store";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      document.getElementById("editImgHint").style.display = "none";
+    }
+
     function resizeImageFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -864,7 +1214,7 @@
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.75));
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
           };
           img.src = e.target.result;
         };
@@ -872,7 +1222,7 @@
       });
     }
 
-    async function addProduct(e) {
+    async function saveProductForm(e) {
       e.preventDefault();
       const name = document.getElementById("pName").value.trim();
       const price = parseFloat(document.getElementById("pPrice").value);
@@ -881,45 +1231,97 @@
       const url = document.getElementById("pImgUrl").value.trim();
       const fileInput = document.getElementById("pImgFile");
 
-      let image = url || makeSvgImg(name.slice(0, 12), "#3b82f6");
+      let image = editingProductId
+        ? (url || editingExistingImage || makeSvgImg(name.slice(0, 12), "#3b82f6"))
+        : (url || makeSvgImg(name.slice(0, 12), "#3b82f6"));
+
       if (fileInput.files && fileInput.files[0]) {
         image = await resizeImageFile(fileInput.files[0]);
       }
 
-      db.products.unshift({ id: "p_" + Date.now(), name, price, stock, desc, image });
-      saveDB();
+      const existing = editingProductId ? state.products.find(x => x.id === editingProductId) : null;
+
+      const prod = {
+        id: editingProductId || ("p_" + Date.now()),
+        name, price, stock, desc, image,
+        createdAt: existing ? (existing.createdAt || Date.now()) : Date.now()
+      };
+
+      const wasEditing = Boolean(editingProductId);
+      await dbSaveProduct(prod);
+      cancelEditProduct();
       renderStore();
-      openAdminTab("products", document.querySelectorAll("#adminModal .tab-btn")[1]);
+      renderAdminProductList();
+      showToast(wasEditing ? "Product updated!" : "Product added!", "success");
     }
 
-    function editStock(id, delta) {
-      const p = db.products.find(x => x.id === id);
+    async function editStock(id, delta) {
+      const p = state.products.find(x => x.id === id);
       if (!p) return;
       p.stock = Math.max(0, p.stock + delta);
-      saveDB();
+      await dbSaveProduct(p);
       renderStore();
-      openAdminTab("products", document.querySelectorAll("#adminModal .tab-btn")[1]);
+      renderAdminProductList();
     }
 
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
       if (!confirm("Delete this product?")) return;
-      db.products = db.products.filter(x => x.id !== id);
-      saveDB();
+      if (editingProductId === id) cancelEditProduct();
+      await dbDeleteProduct(id);
       renderStore();
-      openAdminTab("products", document.querySelectorAll("#adminModal .tab-btn")[1]);
+      renderAdminProductList();
+      showToast("Product deleted.");
     }
 
-    function saveSiteSettings(e) {
-      e.preventDefault();
-      db.site.name = document.getElementById("siteName").value.trim();
-      db.site.accent = document.getElementById("siteAccent").value;
-      db.site.tagline = document.getElementById("siteTagline").value.trim();
-      db.site.address = document.getElementById("siteAddr").value.trim();
-      db.site.lat = parseFloat(document.getElementById("siteLat").value);
-      db.site.lng = parseFloat(document.getElementById("siteLng").value);
-      saveDB();
+    async function acceptOrder(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      const p = state.products.find(x => x.id === o.productId);
+      if (!o) return;
+      if (p && p.stock < o.qty) return showToast("Not enough stock left!", "error");
+
+      if (p) {
+        p.stock -= o.qty;
+        await dbSaveProduct(p);
+      }
+      o.status = "accepted";
+      o.adminMessage = document.getElementById("msg_" + orderId).value.trim();
+      o.pickupAddress = document.getElementById("addr_" + orderId).value.trim();
+      o.pickupLat = state.site.lat;
+      o.pickupLng = state.site.lng;
+      o.userSeen = false;
+
+      await dbSaveOrder(o);
       renderStore();
-      alert("Website & Map settings saved!");
+      openAdminTab("orders");
+      showToast("Order accepted & location sent!", "success");
+    }
+
+    async function rejectOrder(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      const reason = prompt("Reason for declining (optional):", "Sorry, currently unavailable.");
+      if (reason === null) return;
+      o.status = "rejected";
+      o.adminMessage = reason;
+      o.userSeen = false;
+      await dbSaveOrder(o);
+      renderStore();
+      openAdminTab("orders");
+      showToast("Order declined.");
+    }
+
+    async function saveSiteSettings(e) {
+      e.preventDefault();
+      const updated = {
+        name: document.getElementById("siteName").value.trim(),
+        accent: document.getElementById("siteAccent").value,
+        tagline: document.getElementById("siteTagline").value.trim(),
+        address: document.getElementById("siteAddr").value.trim(),
+        lat: parseFloat(document.getElementById("siteLat").value),
+        lng: parseFloat(document.getElementById("siteLng").value)
+      };
+      await dbSaveSite(updated);
+      renderStore();
+      showToast("Website & Map saved!", "success");
     }
 
     // --- LEAFLET MAPS ---
@@ -934,13 +1336,11 @@
         const el = document.getElementById(containerId);
         if (!el) return;
         const map = L.map(el).setView([lat, lng], 14);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(map);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
         L.marker([lat, lng]).addTo(map).bindPopup(esc(label)).openPopup();
         activeLeafletMaps.push(map);
         setTimeout(() => map.invalidateSize(), 200);
-      }, 50);
+      }, 60);
     }
 
     function initAdminPickerMap() {
@@ -948,11 +1348,9 @@
       setTimeout(() => {
         const el = document.getElementById("adminMap");
         if (!el) return;
-        const map = L.map(el).setView([db.site.lat, db.site.lng], 13);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(map);
-        const marker = L.marker([db.site.lat, db.site.lng]).addTo(map);
+        const map = L.map(el).setView([state.site.lat, state.site.lng], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+        const marker = L.marker([state.site.lat, state.site.lng]).addTo(map);
 
         map.on("click", (e) => {
           const { lat, lng } = e.latlng;
@@ -964,7 +1362,7 @@
         });
         activeLeafletMaps.push(map);
         setTimeout(() => map.invalidateSize(), 200);
-      }, 50);
+      }, 60);
     }
 
     // --- MODAL HELPERS ---
@@ -974,8 +1372,8 @@
       clearMaps();
     }
 
-    // Initial Load
-    renderStore();
+    // Boot
+    initDatabase();
   </script>
 </body>
 </html>
