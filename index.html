@@ -335,6 +335,7 @@
       padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px;
     }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+
     /* Sleek Sidebar Beheer Panel */
     .admin-modal-wide { max-width: 980px !important; padding: 0 !important; overflow: hidden !important; }
     .ps-admin-shell { display: flex; height: min(85vh, 720px); background: var(--card); }
@@ -443,6 +444,7 @@
 
     <div id="mainContent"></div>
   </main>
+
   <!-- MAINTENANCE OVERLAY -->
   <div id="psMaintScreen" class="ps-maint-screen">
     <div class="ps-maint-card">
@@ -522,14 +524,15 @@
     // =========================================================================
     // PASTE YOUR WORKING FIREBASE CONFIG BELOW (replace PASTE_YOUR_... lines!)
     // =========================================================================
-    const firebaseConfig = {
-      apiKey: "PASTE_YOUR_API_KEY_HERE",
-      authDomain: "PASTE_YOUR_AUTH_DOMAIN_HERE",
-      projectId: "PASTE_YOUR_PROJECT_ID_HERE",
-      storageBucket: "PASTE_YOUR_STORAGE_BUCKET_HERE",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
-      appId: "PASTE_YOUR_APP_ID_HERE"
-    };
+   const firebaseConfig = {
+  apiKey: "AIzaSyCZL4ZOlpFei2M7gxlflvi29_5ijhJpauA",
+  authDomain: "printandstuff-607a9.firebaseapp.com",
+  projectId: "printandstuff-607a9",
+  storageBucket: "printandstuff-607a9.firebasestorage.app",
+  messagingSenderId: "30465852662",
+  appId: "1:30465852662:web:da3de4f9107e01374058d7",
+  measurementId: "G-Y5VNKWYWS8"
+};
 
     const ADMIN_SECRET_PASS = "jhonnydied";
     const LOCAL_DB_KEY = "ps_store_db_v3";
@@ -1451,7 +1454,7 @@
       showToast("Request sent! Check Settings for updates.", "success");
     }
 
-   // --- ADMIN PANEL (BEHEER) ---
+    // --- ADMIN PANEL (BEHEER) ---
     let trashProducts = [];
     try { trashProducts = JSON.parse(localStorage.getItem("ps_trash_v1") || "[]"); } catch (e) {}
 
@@ -1873,7 +1876,12 @@
       }
       e.target.value = "";
     }
-      function toggleSubCatField() {
+
+    function toggleSubCatField() {
+      const cat = document.getElementById("pCat")?.value;
+      const wrap = document.getElementById("subCatWrap");
+      if (wrap) wrap.style.display = cat === "3d-models" ? "block" : "none";
+    }
 
     function renderAdminProductList() {
       const list = document.getElementById("adminProductList");
@@ -2031,19 +2039,18 @@
     }
 
     async function deleteProduct(id) {
-   if (!confirm("Move this product to Trash?")) return;
-   const p = state.products.find(x => x.id === id);
-   if (p) {
-     trashProducts.unshift({ ...p, deletedAt: new Date().toLocaleTimeString() });
-     saveTrash();
-   }
-   if (editingProductId === id) cancelEditProduct();
-   await dbDeleteProduct(id);
-   renderMainView();
-   renderAdminProductList();
-   showToast("Moved to Trash (restore in Trash / Undo).");
- }
-     
+      if (!confirm("Move this product to Trash?")) return;
+      const p = state.products.find(x => x.id === id);
+      if (p) {
+        trashProducts.unshift({ ...p, deletedAt: new Date().toLocaleTimeString() });
+        saveTrash();
+      }
+      if (editingProductId === id) cancelEditProduct();
+      await dbDeleteProduct(id);
+      renderMainView();
+      renderAdminProductList();
+      showToast("Moved to Trash (restore in Trash / Undo).");
+    }
 
     async function acceptOrder(orderId) {
       const o = state.orders.find(x => x.id === orderId);
@@ -2080,17 +2087,18 @@
       openAdminTab("orders");
       showToast("Order declined.");
     }
-        async function saveSiteSettings(e) {
-   e.preventDefault();
-    const updated = {
-     ...state.site,
-     name: document.getElementById("siteName").value.trim(),
-     defaultTheme: document.getElementById("siteDefaultTheme").value,
-     tagline: document.getElementById("siteTagline").value.trim(),
-     address: document.getElementById("siteAddr").value.trim(),
-     lat: parseFloat(document.getElementById("siteLat").value),
-     lng: parseFloat(document.getElementById("siteLng").value)
-   };
+
+    async function saveSiteSettings(e) {
+      e.preventDefault();
+      const updated = {
+        ...state.site,
+        name: document.getElementById("siteName").value.trim(),
+        defaultTheme: document.getElementById("siteDefaultTheme").value,
+        tagline: document.getElementById("siteTagline").value.trim(),
+        address: document.getElementById("siteAddr").value.trim(),
+        lat: parseFloat(document.getElementById("siteLat").value),
+        lng: parseFloat(document.getElementById("siteLng").value)
+      };
       await dbSaveSite(updated);
       renderMainView();
       showToast("Website & Map saved!", "success");
