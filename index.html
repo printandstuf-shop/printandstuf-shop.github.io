@@ -335,6 +335,56 @@
       padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px;
     }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+    /* Sleek Sidebar Beheer Panel */
+    .admin-modal-wide { max-width: 980px !important; padding: 0 !important; overflow: hidden !important; }
+    .ps-admin-shell { display: flex; height: min(85vh, 720px); background: var(--card); }
+    .ps-admin-side {
+      width: 215px; flex-shrink: 0; background: #0f172a; color: #cbd5e1;
+      padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+    }
+    .ps-side-brand { font-size: 1.05rem; font-weight: 800; color: #fff; padding: 4px 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px; }
+    .ps-side-btn {
+      text-align: left; padding: 10px 12px; border-radius: 10px; border: none;
+      background: transparent; color: #cbd5e1; font-weight: 600; font-size: 0.88rem; transition: 0.15s;
+    }
+    .ps-side-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .ps-side-btn.active { background: var(--accent); color: #fff; }
+    .ps-side-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 8px; }
+    .ps-admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .ps-admin-head {
+      padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .ps-admin-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .ps-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .ps-stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .ps-stat b { display: block; font-size: 1.65rem; font-weight: 800; color: var(--text); }
+    .ps-stat span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    @media (max-width: 720px) {
+      .ps-admin-shell { flex-direction: column; height: 90vh; }
+      .ps-admin-side { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; }
+      .ps-side-brand, .ps-side-bottom { display: none; }
+      .ps-side-btn { white-space: nowrap; }
+      .ps-stat-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Announcement Banner & Maintenance Screen */
+    .ps-ann-bar {
+      display: none; padding: 12px 18px; border-radius: 12px; margin-bottom: 18px;
+      color: #fff; font-weight: 600; font-size: 0.92rem;
+      align-items: center; justify-content: space-between; gap: 12px; animation: fadeSlideUp 0.3s ease;
+    }
+    .ps-ann-bar.show { display: flex; }
+    .ps-maint-screen {
+      display: none; position: fixed; inset: 0; z-index: 180;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
+      align-items: center; justify-content: center; padding: 24px; text-align: center; color: #fff;
+    }
+    .ps-maint-screen.open { display: flex; }
+    .ps-maint-card {
+      max-width: 480px; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 32px 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
 
     /* Toast */
     #toastWrap {
@@ -382,6 +432,7 @@
 
   <!-- MAIN CONTENT -->
   <main class="container">
+    <div id="psAnnBar" class="ps-ann-bar"></div>
     <section class="hero" id="heroSection">
       <div>
         <h1 id="heroTitle">Welcome to PS</h1>
@@ -392,6 +443,15 @@
 
     <div id="mainContent"></div>
   </main>
+  <!-- MAINTENANCE OVERLAY -->
+  <div id="psMaintScreen" class="ps-maint-screen">
+    <div class="ps-maint-card">
+      <div style="font-size:3rem; margin-bottom:10px;">🚧</div>
+      <h2 id="psMaintTitle" style="margin-bottom:8px;">Store Under Maintenance</h2>
+      <p id="psMaintMsg" style="color:#cbd5e1; margin-bottom:18px;"></p>
+      <small style="color:#94a3b8;">Admin? Press <code>Alt + K</code> to sign in.</small>
+    </div>
+  </div>
 
   <!-- SECRET ADMIN LOGIN MODAL (Alt + K) -->
   <div id="secretAdminModal" class="modal-backdrop">
@@ -423,23 +483,35 @@
     </div>
   </div>
 
-  <!-- ADMIN PANEL MODAL -->
+  <!-- ADMIN PANEL MODAL (SIDEBAR BEHEER) -->
   <div id="adminModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <h3>PS Admin Dashboard</h3>
-          <span id="syncStatusPill" class="badge"></span>
+    <div class="modal admin-modal-wide">
+      <div class="ps-admin-shell">
+        <aside class="ps-admin-side">
+          <div class="ps-side-brand">PS Beheer</div>
+          <button type="button" class="ps-side-btn active" data-atab="orders" onclick="openAdminTab('orders', this)">📊 Orders &amp; Stats</button>
+          <button type="button" class="ps-side-btn" data-atab="products" onclick="openAdminTab('products', this)">📦 Products</button>
+          <button type="button" class="ps-side-btn" data-atab="trash" onclick="openAdminTab('trash', this)">🗑️ Trash / Undo</button>
+          <button type="button" class="ps-side-btn" data-atab="announce" onclick="openAdminTab('announce', this)">📢 Announcement</button>
+          <button type="button" class="ps-side-btn" data-atab="status" onclick="openAdminTab('status', this)">🚧 Site Status</button>
+          <button type="button" class="ps-side-btn" data-atab="site" onclick="openAdminTab('site', this)">🗺️ Site &amp; Map</button>
+          <button type="button" class="ps-side-btn" data-atab="backup" onclick="openAdminTab('backup', this)">💾 Backup</button>
+          <div class="ps-side-bottom">
+            <span id="syncStatusPill" class="badge" style="text-align:center;"></span>
+            <button type="button" class="btn btn-sm" style="justify-content:center;" onclick="closeModal('adminModal')">Close Panel</button>
+          </div>
+        </aside>
+
+        <div class="ps-admin-main">
+          <div class="ps-admin-head">
+            <div>
+              <h3 id="adminPanelTitle">Orders &amp; Overview</h3>
+              <span id="adminPanelSub" style="font-size:0.82rem; color:var(--muted);">Manage trade requests and track activity</span>
+            </div>
+            <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+          </div>
+          <div class="ps-admin-body" id="adminTabContent"></div>
         </div>
-        <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="tabs">
-          <button class="tab-btn active" onclick="openAdminTab('orders', this)">Incoming Orders</button>
-          <button class="tab-btn" onclick="openAdminTab('products', this)">Add & Edit Products</button>
-          <button class="tab-btn" onclick="openAdminTab('site', this)">Edit Website & Map</button>
-        </div>
-        <div id="adminTabContent"></div>
       </div>
     </div>
   </div>
@@ -854,6 +926,7 @@
 
     function renderMainView() {
       renderNav();
+      renderPSExtras();
       const container = document.getElementById("mainContent");
       const hero = document.getElementById("heroSection");
       hero.style.display = activeTab === "settings" ? "none" : "flex";
@@ -1378,7 +1451,49 @@
       showToast("Request sent! Check Settings for updates.", "success");
     }
 
-    // --- ADMIN PANEL ---
+   // --- ADMIN PANEL (BEHEER) ---
+    let trashProducts = [];
+    try { trashProducts = JSON.parse(localStorage.getItem("ps_trash_v1") || "[]"); } catch (e) {}
+
+    function saveTrash() {
+      try { localStorage.setItem("ps_trash_v1", JSON.stringify(trashProducts.slice(0, 20))); } catch (e) {}
+    }
+
+    function renderPSExtras() {
+      // Live Announcement Bar
+      const annBar = document.getElementById("psAnnBar");
+      const ann = state.site.announcement;
+      if (annBar) {
+        if (ann && ann.text && sessionStorage.getItem("ps_hide_ann") !== ann.id) {
+          annBar.style.background = ann.color || "#2563eb";
+          annBar.innerHTML = `
+            <span>📢 ${esc(ann.text)}</span>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);border:none;color:#fff;" onclick="dismissPSAnn('${esc(ann.id)}')">&times;</button>
+          `;
+          annBar.classList.add("show");
+        } else {
+          annBar.classList.remove("show");
+        }
+      }
+
+      // Maintenance Lock Screen
+      const maintEl = document.getElementById("psMaintScreen");
+      const lock = state.site.siteLock;
+      if (maintEl) {
+        const showMaint = Boolean(lock && lock.on && !isAdminUnlocked);
+        maintEl.classList.toggle("open", showMaint);
+        if (showMaint) {
+          document.getElementById("psMaintTitle").textContent = lock.title || "Store Under Maintenance";
+          document.getElementById("psMaintMsg").textContent = lock.msg || "Updating products. Back soon!";
+        }
+      }
+    }
+
+    function dismissPSAnn(id) {
+      sessionStorage.setItem("ps_hide_ann", id);
+      document.getElementById("psAnnBar")?.classList.remove("show");
+    }
+
     function openAdminModal() {
       if (!isAdminUnlocked) return;
       const pill = document.getElementById("syncStatusPill");
@@ -1390,30 +1505,51 @@
         pill.textContent = "Local Mode";
       }
       openModal("adminModal");
-      const firstTab = document.querySelector("#adminModal .tab-btn");
-      openAdminTab("orders", firstTab);
+      openAdminTab("orders");
     }
+
+    const ADMIN_META = {
+      orders:   ["Orders & Overview", "Review incoming IRL trade & 2D-to-3D AI requests"],
+      products: ["Manage Products", "Add, edit, upload images from your laptop, or adjust stock"],
+      trash:    ["Trash / Undo", "Restore products you accidentally deleted"],
+      announce: ["Announcement Banner", "Show a live message bar at the top of your store"],
+      status:   ["Site Status (Maintenance)", "Temporarily close the shop for visitors while you edit"],
+      site:     ["Edit Website & Map", "Change website name, default theme, and pickup map pin"],
+      backup:   ["Backup & Restore", "Save or restore a copy of your shop data"]
+    };
 
     function openAdminTab(tab, btnEl) {
       currentAdminTab = tab;
-      if (btnEl) {
-        document.querySelectorAll("#adminModal .tab-btn").forEach(b => b.classList.remove("active"));
-        btnEl.classList.add("active");
-      }
+      document.querySelectorAll(".ps-side-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-atab") === tab);
+      });
+      const meta = ADMIN_META[tab] || ["Admin", ""];
+      document.getElementById("adminPanelTitle").textContent = meta[0];
+      document.getElementById("adminPanelSub").textContent = meta[1];
 
       const box = document.getElementById("adminTabContent");
       clearMaps();
 
       const syncWarn = !usingFirebase
-        ? `<div class="warn-box"><strong>Local Mode:</strong> Paste your Firebase config in <code>index.html</code> to sync across laptops.</div>`
+        ? `<div class="warn-box"><strong>Local Mode:</strong> Add your Firebase config in <code>index.html</code> to sync across laptops.</div>`
         : "";
 
       if (tab === "orders") {
+        const pendingCnt = state.orders.filter(o => o.status === "pending").length;
+        const acceptedCnt = state.orders.filter(o => o.status === "accepted").length;
+        const statsHtml = `
+          <div class="ps-stat-grid">
+            <div class="ps-stat"><b>${pendingCnt}</b><span>Pending Requests</span></div>
+            <div class="ps-stat"><b>${state.products.length}</b><span>Posted Products</span></div>
+            <div class="ps-stat"><b>${acceptedCnt}</b><span>Accepted Trades</span></div>
+          </div>
+        `;
+
         if (state.orders.length === 0) {
-          box.innerHTML = syncWarn + `<div class="empty-state">No trade requests yet.</div>`;
+          box.innerHTML = syncWarn + statsHtml + `<div class="empty-state">No trade requests yet.</div>`;
           return;
         }
-        box.innerHTML = syncWarn + state.orders.map(o => `
+        box.innerHTML = syncWarn + statsHtml + state.orders.map(o => `
           <div class="list-item">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty).toFixed(2)}</strong>
@@ -1424,12 +1560,7 @@
               <strong>Contact:</strong> ${esc(o.buyerContact)} | <strong>Email:</strong> ${esc(o.buyerEmail)}<br/>
               ${o.buyerNote ? `<strong>Note:</strong> "${esc(o.buyerNote)}"` : ""}
             </div>
-            ${o.customImage ? `
-              <div style="margin-top:8px;">
-                <img src="${esc(o.customImage)}" style="max-width:140px; border-radius:8px; border:1px solid var(--border);" />
-              </div>
-            ` : ""}
-
+            ${o.customImage ? `<div style="margin-top:8px;"><img src="${esc(o.customImage)}" style="max-width:140px; border-radius:8px; border:1px solid var(--border);" /></div>` : ""}
             ${o.status === "pending" ? `
               <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
                 <div class="form-group">
@@ -1445,11 +1576,7 @@
                   <button class="btn btn-danger btn-sm" onclick="rejectOrder('${o.id}')">Decline</button>
                 </div>
               </div>
-            ` : `
-              <div style="font-size:0.82rem; color:var(--muted); margin-top:6px;">
-                Admin Message: "${esc(o.adminMessage)}" (${esc(o.pickupAddress)})
-              </div>
-            `}
+            ` : `<div style="font-size:0.82rem; color:var(--muted); margin-top:6px;">Admin Message: "${esc(o.adminMessage)}" (${esc(o.pickupAddress)})</div>`}
           </div>
         `).join("");
       }
@@ -1461,7 +1588,7 @@
         editingExistingDownloadName = "";
 
         box.innerHTML = syncWarn + `
-          <form onsubmit="saveProductForm(event)" id="adminProductForm" class="list-item" style="background:#f8fafc;">
+          <form onsubmit="saveProductForm(event)" id="adminProductForm" class="list-item" style="background:#fff;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <h4 id="productFormHeading">Add New Product</h4>
               <button type="button" id="cancelEditBtn" class="btn btn-sm" style="display:none;" onclick="cancelEditProduct()">Cancel Edit</button>
@@ -1492,7 +1619,7 @@
               </div>
               <div class="row">
                 <div class="form-group">
-                  <label>Price (€ — put 0 for Free)</label>
+                  <label>Price (€ — 0 for Free)</label>
                   <input type="number" step="0.01" id="pPrice" class="form-control" required value="0" min="0" />
                 </div>
                 <div class="form-group">
@@ -1530,7 +1657,6 @@
             </div>
             <button type="submit" id="productFormSubmitBtn" class="btn btn-primary">Add Product</button>
           </form>
-
           <h4 style="margin:16px 0 8px;">Posted Products</h4>
           <div id="adminProductList"></div>
         `;
@@ -1538,16 +1664,86 @@
         renderAdminProductList();
       }
 
+      if (tab === "trash") {
+        box.innerHTML = syncWarn + (trashProducts.length === 0
+          ? `<div class="empty-state">Trash is empty. Deleted products appear here so you can restore them!</div>`
+          : `
+            <div style="margin-bottom:12px;">
+              <button class="btn btn-danger btn-sm" onclick="emptyPSTrash()">Empty Trash</button>
+            </div>
+            ${trashProducts.map((p, i) => `
+              <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <img src="${esc(p.image)}" style="width:46px; height:46px; object-fit:cover; border-radius:8px;" />
+                  <div>
+                    <strong>${esc(p.name)}</strong><br/>
+                    <span style="font-size:0.8rem; color:var(--muted);">Deleted at ${esc(p.deletedAt || "")}</span>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="restoreTrashProduct(${i})">↩️ Restore</button>
+              </div>
+            `).join("")}
+          `);
+      }
+
+      if (tab === "announce") {
+        const ann = state.site.announcement || { text: "", color: "#2563eb" };
+        box.innerHTML = syncWarn + `
+          <form onsubmit="savePSAnnouncement(event)" class="list-item" style="background:#fff;">
+            <div class="form-group">
+              <label>Announcement Message</label>
+              <input type="text" id="annTextIn" class="form-control" value="${esc(ann.text)}" placeholder="e.g. New Minecraft Worlds & 3D Prints added today!" />
+            </div>
+            <div class="form-group">
+              <label>Banner Color</label>
+              <select id="annColorIn" class="form-control">
+                <option value="#2563eb" ${ann.color === '#2563eb' ? 'selected' : ''}>Blue (Info)</option>
+                <option value="#16a34a" ${ann.color === '#16a34a' ? 'selected' : ''}>Green (New Drop)</option>
+                <option value="#d97706" ${ann.color === '#d97706' ? 'selected' : ''}>Orange (Promo / Warning)</option>
+                <option value="#dc2626" ${ann.color === '#dc2626' ? 'selected' : ''}>Red (Important)</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Show Announcement</button>
+              <button type="button" class="btn btn-danger" onclick="clearPSAnnouncement()">Remove Banner</button>
+            </div>
+          </form>
+        `;
+      }
+
+      if (tab === "status") {
+        const lock = state.site.siteLock || { on: false, title: "Store Under Maintenance", msg: "Updating products & prints. Back soon!" };
+        box.innerHTML = syncWarn + `
+          <form onsubmit="savePSSiteLock(event)" class="list-item" style="background:#fff;">
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="lockOnIn" ${lock.on ? "checked" : ""} />
+                Close Website for Visitors (Only Admin can access with Alt + K)
+              </label>
+            </div>
+            <div class="form-group">
+              <label>Maintenance Title</label>
+              <input type="text" id="lockTitleIn" class="form-control" value="${esc(lock.title)}" required />
+            </div>
+            <div class="form-group">
+              <label>Message Shown to Visitors</label>
+              <textarea id="lockMsgIn" class="form-control" rows="3" required>${esc(lock.msg)}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Site Status</button>
+          </form>
+        `;
+      }
+
       if (tab === "site") {
         box.innerHTML = syncWarn + `
-          <form onsubmit="saveSiteSettings(event)">
+          <form onsubmit="saveSiteSettings(event)" class="list-item" style="background:#fff;">
             <div class="row">
               <div class="form-group">
                 <label>Website Name</label>
                 <input type="text" id="siteName" class="form-control" value="${esc(state.site.name)}" required />
               </div>
               <div class="form-group">
-                <label>Default Website Theme (for new visitors)</label>
+                <label>Default Website Theme</label>
                 <select id="siteDefaultTheme" class="form-control">
                   <option value="default" ${state.site.defaultTheme === 'default' ? 'selected' : ''}>Clean Default</option>
                   <option value="winter" ${state.site.defaultTheme === 'winter' ? 'selected' : ''}>Winter</option>
@@ -1576,13 +1772,108 @@
         `;
         initAdminPickerMap();
       }
+
+      if (tab === "backup") {
+        box.innerHTML = syncWarn + `
+          <div class="list-item" style="background:#fff;">
+            <h4 style="margin-bottom:6px;">Download Backup</h4>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+              Save all your products, orders, and site settings as a single <code>.json</code> file on your laptop.
+            </p>
+            <button class="btn btn-primary" onclick="downloadPSBackup()">💾 Download Backup (.json)</button>
+          </div>
+          <div class="list-item" style="background:#fff;">
+            <h4 style="margin-bottom:6px;">Restore Backup</h4>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+              Load a previously saved <code>.json</code> backup file.
+            </p>
+            <input type="file" accept=".json" class="form-control" onchange="restorePSBackup(event)" />
+          </div>
+        `;
+      }
     }
 
-    function toggleSubCatField() {
-      const cat = document.getElementById("pCat")?.value;
-      const wrap = document.getElementById("subCatWrap");
-      if (wrap) wrap.style.display = cat === "3d-models" ? "block" : "none";
+    async function restoreTrashProduct(idx) {
+      const p = trashProducts[idx];
+      if (!p) return;
+      trashProducts.splice(idx, 1);
+      saveTrash();
+      const clean = { ...p };
+      delete clean.deletedAt;
+      await dbSaveProduct(clean);
+      renderMainView();
+      openAdminTab("trash");
+      showToast("Product restored!", "success");
     }
+
+    function emptyPSTrash() {
+      if (!confirm("Empty trash permanently?")) return;
+      trashProducts = [];
+      saveTrash();
+      openAdminTab("trash");
+    }
+
+    async function savePSAnnouncement(e) {
+      e.preventDefault();
+      const text = document.getElementById("annTextIn").value.trim();
+      const color = document.getElementById("annColorIn").value;
+      const updated = { ...state.site, announcement: text ? { id: "ann_" + Date.now(), text, color } : null };
+      await dbSaveSite(updated);
+      renderMainView();
+      showToast(text ? "Announcement is now live!" : "Announcement cleared.", "success");
+    }
+
+    async function clearPSAnnouncement() {
+      const updated = { ...state.site, announcement: null };
+      await dbSaveSite(updated);
+      renderMainView();
+      openAdminTab("announce");
+      showToast("Announcement removed.");
+    }
+
+    async function savePSSiteLock(e) {
+      e.preventDefault();
+      const lock = {
+        on: document.getElementById("lockOnIn").checked,
+        title: document.getElementById("lockTitleIn").value.trim(),
+        msg: document.getElementById("lockMsgIn").value.trim()
+      };
+      const updated = { ...state.site, siteLock: lock };
+      await dbSaveSite(updated);
+      renderMainView();
+      showToast(lock.on ? "Store closed for visitors!" : "Store is open!", "success");
+    }
+
+    function downloadPSBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ps-shop-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("Backup downloaded!", "success");
+    }
+
+    async function restorePSBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !Array.isArray(parsed.products)) throw new Error("Invalid backup file");
+        if (!confirm("Restore this backup? Current products and settings will be overwritten.")) return;
+        if (parsed.site) await dbSaveSite(parsed.site);
+        for (const p of parsed.products) await dbSaveProduct(p);
+        renderMainView();
+        showToast("Backup restored!", "success");
+      } catch (err) {
+        showToast("Backup error: " + err.message, "error");
+      }
+      e.target.value = "";
+    }
+      function toggleSubCatField() {
 
     function renderAdminProductList() {
       const list = document.getElementById("adminProductList");
@@ -1740,13 +2031,19 @@
     }
 
     async function deleteProduct(id) {
-      if (!confirm("Delete this product?")) return;
-      if (editingProductId === id) cancelEditProduct();
-      await dbDeleteProduct(id);
-      renderMainView();
-      renderAdminProductList();
-      showToast("Product deleted.");
-    }
+   if (!confirm("Move this product to Trash?")) return;
+   const p = state.products.find(x => x.id === id);
+   if (p) {
+     trashProducts.unshift({ ...p, deletedAt: new Date().toLocaleTimeString() });
+     saveTrash();
+   }
+   if (editingProductId === id) cancelEditProduct();
+   await dbDeleteProduct(id);
+   renderMainView();
+   renderAdminProductList();
+   showToast("Moved to Trash (restore in Trash / Undo).");
+ }
+     
 
     async function acceptOrder(orderId) {
       const o = state.orders.find(x => x.id === orderId);
@@ -1783,17 +2080,17 @@
       openAdminTab("orders");
       showToast("Order declined.");
     }
-
-    async function saveSiteSettings(e) {
-      e.preventDefault();
-      const updated = {
-        name: document.getElementById("siteName").value.trim(),
-        defaultTheme: document.getElementById("siteDefaultTheme").value,
-        tagline: document.getElementById("siteTagline").value.trim(),
-        address: document.getElementById("siteAddr").value.trim(),
-        lat: parseFloat(document.getElementById("siteLat").value),
-        lng: parseFloat(document.getElementById("siteLng").value)
-      };
+        async function saveSiteSettings(e) {
+   e.preventDefault();
+    const updated = {
+     ...state.site,
+     name: document.getElementById("siteName").value.trim(),
+     defaultTheme: document.getElementById("siteDefaultTheme").value,
+     tagline: document.getElementById("siteTagline").value.trim(),
+     address: document.getElementById("siteAddr").value.trim(),
+     lat: parseFloat(document.getElementById("siteLat").value),
+     lng: parseFloat(document.getElementById("siteLng").value)
+   };
       await dbSaveSite(updated);
       renderMainView();
       showToast("Website & Map saved!", "success");
