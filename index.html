@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PS — 3D & Print Studio</title>
+  <title>P&amp;S — 3D &amp; Print Studio</title>
 
   <!-- Interactive Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -30,39 +30,50 @@
       --radius: 14px;
     }
 
-    /* SEASONAL THEMES */
+    /* THEMES (Light, Dark, Neon, Night + Seasonal) */
+    body[data-theme="dark"] {
+      --bg: #0b1120; --card: #111827; --text: #f8fafc; --muted: #94a3b8;
+      --border: #1e293b; --hero-bg: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+    }
+    body[data-theme="dark"] header { background: rgba(17, 24, 39, 0.9); }
+    body[data-theme="dark"] .form-control, body[data-theme="dark"] .theme-card, body[data-theme="dark"] .list-item { background: #0f172a; color: #f8fafc; }
+
+    body[data-theme="night"] {
+      --accent: #818cf8; --accent-hover: #6366f1; --accent-soft: rgba(129, 140, 248, 0.2);
+      --bg: #030712; --card: #0b1021; --text: #eef2ff; --muted: #94a3b8;
+      --border: #1e1b4b; --hero-bg: linear-gradient(135deg, #0b1021 0%, #1e1b4b 100%);
+    }
+    body[data-theme="night"] header { background: rgba(11, 16, 33, 0.9); }
+    body[data-theme="night"] .form-control, body[data-theme="night"] .theme-card, body[data-theme="night"] .list-item { background: #070b18; color: #eef2ff; }
+
+    body[data-theme="neon"] {
+      --accent: #ec4899; --accent-hover: #db2777; --accent-soft: rgba(236, 72, 153, 0.25);
+      --bg: #090314; --card: #130826; --text: #fdf4ff; --muted: #c084fc;
+      --border: #3b0764; --hero-bg: linear-gradient(135deg, #130826 0%, #2e1065 100%);
+    }
+    body[data-theme="neon"] header { background: rgba(19, 8, 38, 0.9); }
+    body[data-theme="neon"] .form-control, body[data-theme="neon"] .theme-card, body[data-theme="neon"] .list-item { background: #0d051a; color: #fdf4ff; }
+    body[data-theme="neon"] .card:hover { box-shadow: 0 0 24px rgba(236, 72, 153, 0.35); }
+
     body[data-theme="winter"] {
-      --accent: #0284c7;
-      --accent-hover: #0369a1;
-      --accent-soft: rgba(2, 132, 199, 0.16);
-      --bg: #eef7ff;
-      --hero-bg: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
-      --border: #bae6fd;
+      --accent: #0284c7; --accent-hover: #0369a1; --accent-soft: rgba(2, 132, 199, 0.16);
+      --bg: #eef7ff; --hero-bg: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%); --border: #bae6fd;
     }
     body[data-theme="summer"] {
-      --accent: #ea580c;
-      --accent-hover: #c2410c;
-      --accent-soft: rgba(234, 88, 12, 0.16);
-      --bg: #fffbeb;
-      --hero-bg: linear-gradient(135deg, #fff7ed 0%, #fde68a 100%);
-      --border: #fed7aa;
+      --accent: #ea580c; --accent-hover: #c2410c; --accent-soft: rgba(234, 88, 12, 0.16);
+      --bg: #fffbeb; --hero-bg: linear-gradient(135deg, #fff7ed 0%, #fde68a 100%); --border: #fed7aa;
     }
     body[data-theme="fall"] {
-      --accent: #b45309;
-      --accent-hover: #92400e;
-      --accent-soft: rgba(180, 83, 9, 0.16);
-      --bg: #fef6ee;
-      --hero-bg: linear-gradient(135deg, #fffaf0 0%, #fed7aa 100%);
-      --border: #fdba74;
+      --accent: #b45309; --accent-hover: #92400e; --accent-soft: rgba(180, 83, 9, 0.16);
+      --bg: #fef6ee; --hero-bg: linear-gradient(135deg, #fffaf0 0%, #fed7aa 100%); --border: #fdba74;
     }
     body[data-theme="christmas"] {
-      --accent: #dc2626;
-      --accent-hover: #b91c1c;
-      --accent-soft: rgba(220, 38, 38, 0.15);
-      --bg: #f0fdf4;
-      --hero-bg: linear-gradient(135deg, #fef2f2 0%, #dcfce7 100%);
-      --border: #bbf7d0;
+      --accent: #dc2626; --accent-hover: #b91c1c; --accent-soft: rgba(220, 38, 38, 0.15);
+      --bg: #f0fdf4; --hero-bg: linear-gradient(135deg, #fef2f2 0%, #dcfce7 100%); --border: #bbf7d0;
     }
+
+    body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }
+    body.no-decor #seasonParticles, body.no-decor #customBgLayer { display: none !important; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -102,13 +113,12 @@
       100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
     }
 
-    /* Seasonal Particle Layer */
-    #seasonParticles {
-      position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden;
-    }
-    .particle {
-      position: fixed; top: -10vh; user-select: none; pointer-events: none;
-      animation: fallDown linear infinite;
+    /* Seasonal Particle Layer & Custom Background */
+    #seasonParticles { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+    .particle { position: fixed; top: -10vh; user-select: none; pointer-events: none; animation: fallDown linear infinite; }
+    #customBgLayer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-size: cover; background-position: center; opacity: 0.22; display: none;
     }
 
     /* Navbar */
@@ -139,33 +149,34 @@
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
     .search-bar:focus-within {
-      background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem; }
+    .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem; color: var(--text); }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* Main Category Tabs Bar */
-    .main-tabs {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none;
-    }
+    .main-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .main-tabs::-webkit-scrollbar { display: none; }
     .nav-tab {
-      padding: 10px 16px; border: none; background: none; font-weight: 700; font-size: 0.9rem;
+      padding: 10px 16px; border: none; background: none; font-weight: 700; font-size: 0.92rem;
       color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap;
-      transition: color 0.2s, border-color 0.2s, transform 0.15s;
+      transition: color 0.2s, border-color 0.2s;
     }
     .nav-tab:hover { color: var(--text); }
     .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* Sub-filters (for 3D Models) */
-    .sub-pills {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
-      animation: fadeSlideUp 0.3s ease;
+    /* All Products Category Drawer */
+    .cat-drawer {
+      display: none; gap: 8px; flex-wrap: wrap; padding: 10px 0 12px;
+      border-top: 1px solid var(--border); animation: fadeSlideUp 0.25s ease;
     }
+    .cat-drawer.open { display: flex; }
+
+    /* Sub-filters (for 3D Models) */
+    .sub-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; animation: fadeSlideUp 0.3s ease; }
     .pill {
       padding: 7px 15px; border-radius: 99px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 0.85rem; font-weight: 600;
-      transition: all 0.2s ease;
+      background: var(--card); color: var(--text); font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease;
     }
     .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
     .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 12px var(--accent-soft); }
@@ -177,7 +188,7 @@
       transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
       display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+    .btn:hover { background: var(--accent-soft); transform: translateY(-1px); }
     .btn:active { transform: scale(0.96); }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px -4px var(--accent-soft); }
@@ -201,20 +212,28 @@
       animation: pulseBadge 1.8s infinite ease-in-out;
     }
 
-    /* Container & Hero */
+    /* Container, Hero & Update Log */
     .container { max-width: 1200px; margin: 0 auto; padding: 24px; position: relative; z-index: 2; }
+    .hero-wrap { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 24px; }
+    @media (max-width: 820px) { .hero-wrap { grid-template-columns: 1fr; } }
     .hero {
-      background: var(--hero-bg);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 26px 30px; margin-bottom: 24px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      background: var(--hero-bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
       animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      transition: background 0.4s ease, border-color 0.3s ease;
     }
     .hero h1 { font-size: 1.8rem; margin-bottom: 4px; letter-spacing: -0.02em; }
     .hero p { color: var(--muted); font-size: 0.96rem; }
+    .update-log-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; animation: fadeSlideUp 0.4s ease; display: flex; flex-direction: column;
+    }
+    .update-log-card h4 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .update-log-list { list-style: disc; padding-left: 18px; font-size: 0.85rem; color: var(--muted); flex: 1; }
+    .update-log-list li { margin-bottom: 5px; }
 
     /* Product Grid & Cards */
+    .sec-title { font-size: 1.25rem; font-weight: 800; margin: 8px 0 14px; display: flex; align-items: center; gap: 8px; }
+    .featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; margin-bottom: 28px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -222,11 +241,7 @@
       opacity: 0; animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 18px 35px -12px rgba(15, 23, 42, 0.14);
-      border-color: var(--accent);
-    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 18px 35px -12px rgba(15, 23, 42, 0.14); border-color: var(--accent); }
     .card-img-wrap { position: relative; overflow: hidden; height: 195px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
     .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
     .card:hover .card-img { transform: scale(1.07); }
@@ -243,6 +258,13 @@
     .stock { font-size: 0.8rem; font-weight: 600; color: var(--success); }
     .stock.out { color: var(--danger); }
 
+    /* * Plus Comparison Table */
+    .plus-box { background: var(--card); border: 2px solid var(--accent); border-radius: 18px; padding: 26px; animation: fadeSlideUp 0.35s ease; }
+    .plus-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    .plus-table th, .plus-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    .plus-table th { font-size: 1rem; }
+    .plus-col { color: var(--accent); font-weight: 800; }
+
     /* 2D to 3D AI Studio Box */
     .ai-studio {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -255,23 +277,26 @@
       border-radius: 14px; display: flex; align-items: center; justify-content: center;
       perspective: 900px; overflow: hidden; position: relative; border: 1px solid #334155;
     }
-    #ai3dCanvas {
-      max-width: 85%; max-height: 85%; border-radius: 10px;
-      transition: transform 0.12s ease-out;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    }
+    #ai3dCanvas { max-width: 85%; max-height: 85%; border-radius: 10px; transition: transform 0.12s ease-out; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
 
-    /* Settings Page & Theme Picker */
-    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    @media (max-width: 780px) { .settings-grid { grid-template-columns: 1fr; } }
-    .panel-card {
+    /* Settings Sidebar & Theme Picker */
+    .settings-shell { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 740px) { .settings-shell { grid-template-columns: 1fr; } }
+    .settings-nav {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 22px; animation: fadeSlideUp 0.35s ease;
+      padding: 10px; display: flex; flex-direction: column; gap: 4px;
     }
-    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; }
+    .set-nav-btn {
+      text-align: left; padding: 10px 14px; border-radius: 10px; border: none;
+      background: transparent; color: var(--text); font-weight: 600; font-size: 0.9rem; transition: 0.15s;
+    }
+    .set-nav-btn:hover { background: var(--accent-soft); }
+    .set-nav-btn.active { background: var(--accent); color: #fff; }
+    .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; animation: fadeSlideUp 0.35s ease; }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; margin-top: 10px; }
     .theme-card {
       border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
-      cursor: pointer; background: #fff; transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer; background: var(--card); transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s;
     }
     .theme-card:hover { transform: translateY(-3px); }
     .theme-card.active { border-color: var(--accent); box-shadow: 0 6px 18px var(--accent-soft); }
@@ -284,7 +309,7 @@
     }
     .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .modal {
-      background: var(--card); border-radius: 18px; width: 100%; max-width: 780px;
+      background: var(--card); color: var(--text); border-radius: 18px; width: 100%; max-width: 780px;
       max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.24);
       animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -297,56 +322,43 @@
     .modal-body { padding: 22px; }
     .close-btn {
       background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%;
-      font-size: 1.2rem; color: var(--muted); display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: #475569; display: flex; align-items: center; justify-content: center;
       transition: background 0.15s, color 0.15s, transform 0.15s;
     }
-    .close-btn:hover { background: #e2e8f0; color: var(--text); transform: rotate(90deg); }
+    .close-btn:hover { background: #e2e8f0; color: #0f172a; transform: rotate(90deg); }
 
     /* Forms & Tabs */
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
     .form-control {
       width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
-      font-size: 0.92rem; background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+      font-size: 0.92rem; background: #fff; color: #0f172a; transition: border-color 0.2s, box-shadow 0.2s;
     }
     .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
     .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 14px; border: none; background: none; font-weight: 600;
-      color: var(--muted); border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s;
-    }
-    .tab-btn:hover { color: var(--text); }
+    .tab-btn { padding: 8px 14px; border: none; background: none; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    .list-item {
-      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fcfcfd;
-      animation: fadeSlideUp 0.25s ease;
-    }
+    .list-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fcfcfd; animation: fadeSlideUp 0.25s ease; }
     .map-box { width: 100%; height: 250px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; z-index: 1; }
-    .info-box {
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-      padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px;
-    }
-    .warn-box {
-      background: #fefce8; border: 1px solid #fde047; color: #854d0e;
-      padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px;
-    }
+    .info-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
+    .warn-box { background: #fefce8; border: 1px solid #fde047; color: #854d0e; padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px; }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
 
     /* Sleek Sidebar Beheer Panel */
-    .admin-modal-wide { max-width: 980px !important; padding: 0 !important; overflow: hidden !important; }
-    .ps-admin-shell { display: flex; height: min(85vh, 720px); background: var(--card); }
+    .admin-modal-wide { max-width: 1000px !important; padding: 0 !important; overflow: hidden !important; }
+    .ps-admin-shell { display: flex; height: min(86vh, 740px); background: var(--card); }
     .ps-admin-side {
-      width: 215px; flex-shrink: 0; background: #0f172a; color: #cbd5e1;
-      padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+      width: 220px; flex-shrink: 0; background: #0f172a; color: #cbd5e1;
+      padding: 18px 12px; display: flex; flex-direction: column; gap: 5px; overflow-y: auto;
     }
     .ps-side-brand { font-size: 1.05rem; font-weight: 800; color: #fff; padding: 4px 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px; }
     .ps-side-btn {
-      text-align: left; padding: 10px 12px; border-radius: 10px; border: none;
-      background: transparent; color: #cbd5e1; font-weight: 600; font-size: 0.88rem; transition: 0.15s;
+      text-align: left; padding: 9px 12px; border-radius: 10px; border: none;
+      background: transparent; color: #cbd5e1; font-weight: 600; font-size: 0.86rem; transition: 0.15s;
     }
     .ps-side-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .ps-side-btn.active { background: var(--accent); color: #fff; }
@@ -359,8 +371,8 @@
     .ps-admin-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
     .ps-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
     .ps-stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .ps-stat b { display: block; font-size: 1.65rem; font-weight: 800; color: var(--text); }
-    .ps-stat span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .ps-stat b { display: block; font-size: 1.45rem; font-weight: 800; color: var(--text); }
+    .ps-stat span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     @media (max-width: 720px) {
       .ps-admin-shell { flex-direction: column; height: 90vh; }
       .ps-admin-side { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; }
@@ -388,10 +400,7 @@
     }
 
     /* Toast */
-    #toastWrap {
-      position: fixed; bottom: 20px; right: 20px; z-index: 500;
-      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
-    }
+    #toastWrap { position: fixed; bottom: 20px; right: 20px; z-index: 500; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
     .toast {
       background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px;
       font-size: 0.88rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
@@ -403,44 +412,60 @@
 </head>
 <body>
 
-  <!-- SEASONAL ANIMATION PARTICLES -->
+  <!-- SEASONAL ANIMATION PARTICLES & CUSTOM DECOR LAYER -->
   <div id="seasonParticles"></div>
+  <div id="customBgLayer"></div>
 
   <!-- NAVBAR -->
   <header>
     <div class="header-top">
-      <div class="brand" onclick="switchMainTab('all')">
+      <div class="brand" onclick="selectCategory('all')">
         <span class="brand-dot"></span>
-        <span id="navBrandName">PS</span>
+        <span id="navBrandName">P&amp;S</span>
       </div>
 
       <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Search 3D models, prints, MC worlds..." oninput="renderMainView()" />
+        <input type="text" id="searchInput" placeholder="Search 3D models, prints, stickers, MC worlds..." oninput="renderMainView()" />
       </div>
 
       <div class="nav-actions" id="navActions"></div>
     </div>
 
     <nav class="main-tabs" id="mainTabsBar">
-      <button class="nav-tab active" data-tab="all" onclick="switchMainTab('all')">All Store</button>
-      <button class="nav-tab" data-tab="3d-models" onclick="switchMainTab('3d-models')">3D Models</button>
-      <button class="nav-tab" data-tab="3d-prints" onclick="switchMainTab('3d-prints')">3D Prints</button>
-      <button class="nav-tab" data-tab="2d-prints" onclick="switchMainTab('2d-prints')">2D Prints</button>
-      <button class="nav-tab" data-tab="2d-to-3d-ai" onclick="switchMainTab('2d-to-3d-ai')">2D to 3D AI</button>
+      <button class="nav-tab active" data-tab="all" onclick="clickAllProductsTab()">All Products ▾</button>
+      <button class="nav-tab" data-tab="plus" onclick="switchMainTab('plus')">✳ Plus</button>
       <button class="nav-tab" data-tab="settings" onclick="switchMainTab('settings')">Settings</button>
     </nav>
+
+    <div class="cat-drawer open" id="catDrawer">
+      <button class="pill active" data-cat="all" onclick="selectCategory('all')">All</button>
+      <button class="pill" data-cat="3d-models" onclick="selectCategory('3d-models')">3D Models</button>
+      <button class="pill" data-cat="3d-prints" onclick="selectCategory('3d-prints')">3D Prints</button>
+      <button class="pill" data-cat="stickers" onclick="selectCategory('stickers')">Stickers</button>
+      <button class="pill" data-cat="2d-prints" onclick="selectCategory('2d-prints')">2D Prints</button>
+      <button class="pill" data-cat="2d-to-3d-ai" onclick="selectCategory('2d-to-3d-ai')">2D to 3D AI</button>
+      <button class="pill" data-cat="custom-prints" onclick="selectCategory('custom-prints')">Custom Prints</button>
+    </div>
   </header>
 
   <!-- MAIN CONTENT -->
   <main class="container">
     <div id="psAnnBar" class="ps-ann-bar"></div>
-    <section class="hero" id="heroSection">
-      <div>
-        <h1 id="heroTitle">Welcome to PS</h1>
-        <p id="heroTagline">3D Models, MC Worlds, 3D/2D Prints & AI Conversion — order online, trade IRL.</p>
-      </div>
-      <div id="heroStatus"></div>
-    </section>
+
+    <div class="hero-wrap" id="heroSection">
+      <section class="hero">
+        <div>
+          <h1 id="heroTitle">Welcome to P&amp;S</h1>
+          <p id="heroTagline">3D Models, MC Worlds, 3D/2D Prints, Stickers &amp; 2D-3D AI.</p>
+        </div>
+        <div id="heroStatus"></div>
+      </section>
+
+      <aside class="update-log-card">
+        <h4>📝 Update Log <span class="badge badge-cat">Latest</span></h4>
+        <ul class="update-log-list" id="updateLogList"></ul>
+      </aside>
+    </div>
 
     <div id="mainContent"></div>
   </main>
@@ -490,10 +515,13 @@
     <div class="modal admin-modal-wide">
       <div class="ps-admin-shell">
         <aside class="ps-admin-side">
-          <div class="ps-side-brand">PS Beheer</div>
-          <button type="button" class="ps-side-btn active" data-atab="orders" onclick="openAdminTab('orders', this)">📊 Orders &amp; Stats</button>
+          <div class="ps-side-brand">P&amp;S Beheer</div>
+          <button type="button" class="ps-side-btn active" data-atab="orders" onclick="openAdminTab('orders', this)">📊 Orders &amp; Money</button>
           <button type="button" class="ps-side-btn" data-atab="products" onclick="openAdminTab('products', this)">📦 Products</button>
           <button type="button" class="ps-side-btn" data-atab="trash" onclick="openAdminTab('trash', this)">🗑️ Trash / Undo</button>
+          <button type="button" class="ps-side-btn" data-atab="users" onclick="openAdminTab('users', this)">✳ Users &amp; Plus</button>
+          <button type="button" class="ps-side-btn" data-atab="support" onclick="openAdminTab('support', this)">💬 Support Inbox</button>
+          <button type="button" class="ps-side-btn" data-atab="updates" onclick="openAdminTab('updates', this)">📝 Update Log</button>
           <button type="button" class="ps-side-btn" data-atab="announce" onclick="openAdminTab('announce', this)">📢 Announcement</button>
           <button type="button" class="ps-side-btn" data-atab="status" onclick="openAdminTab('status', this)">🚧 Site Status</button>
           <button type="button" class="ps-side-btn" data-atab="site" onclick="openAdminTab('site', this)">🗺️ Site &amp; Map</button>
@@ -507,8 +535,8 @@
         <div class="ps-admin-main">
           <div class="ps-admin-head">
             <div>
-              <h3 id="adminPanelTitle">Orders &amp; Overview</h3>
-              <span id="adminPanelSub" style="font-size:0.82rem; color:var(--muted);">Manage trade requests and track activity</span>
+              <h3 id="adminPanelTitle">Orders &amp; Money Division</h3>
+              <span id="adminPanelSub" style="font-size:0.82rem; color:var(--muted);">Review requests and track 90/10 profit splits</span>
             </div>
             <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
           </div>
@@ -521,21 +549,18 @@
   <div id="toastWrap"></div>
 
   <script>
-    // =========================================================================
-    // PASTE YOUR WORKING FIREBASE CONFIG BELOW (replace PASTE_YOUR_... lines!)
-    // =========================================================================
-   const firebaseConfig = {
-  apiKey: "AIzaSyCZL4ZOlpFei2M7gxlflvi29_5ijhJpauA",
-  authDomain: "printandstuff-607a9.firebaseapp.com",
-  projectId: "printandstuff-607a9",
-  storageBucket: "printandstuff-607a9.firebasestorage.app",
-  messagingSenderId: "30465852662",
-  appId: "1:30465852662:web:da3de4f9107e01374058d7",
-  measurementId: "G-Y5VNKWYWS8"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCZL4ZOlpFei2M7gxlflvi29_5ijhJpauA",
+      authDomain: "printandstuff-607a9.firebaseapp.com",
+      projectId: "printandstuff-607a9",
+      storageBucket: "printandstuff-607a9.firebasestorage.app",
+      messagingSenderId: "30465852662",
+      appId: "1:30465852662:web:da3de4f9107e01374058d7",
+      measurementId: "G-Y5VNKWYWS8"
+    };
 
     const ADMIN_SECRET_PASS = "jhonnydied";
-    const LOCAL_DB_KEY = "ps_store_db_v3";
+    const LOCAL_DB_KEY = "ps_store_db_v4";
     const SESSION_USER_KEY = "ps_user_id";
     const SESSION_ADMIN_KEY = "ps_admin_unlocked";
     const USER_THEME_KEY = "ps_user_theme";
@@ -548,24 +573,28 @@
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
-    // Tiny demo 3D .obj cube file for instant starter download
     const SAMPLE_OBJ_DATA = "data:text/plain;charset=utf-8," + encodeURIComponent(
-      "# PS Starter 3D Cube\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nv -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nf 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1\n"
+      "# P&S Starter 3D Cube\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nv -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nf 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1\n"
     );
 
     const DEFAULT_SITE = {
-      name: "PS",
-      tagline: "3D Models, MC Worlds, 3D/2D Prints & AI Conversion — order online, trade IRL.",
+      name: "P&S",
+      tagline: "3D Models, MC Worlds, 3D/2D Prints, Stickers & 2D-3D AI.",
       defaultTheme: "default",
       lat: 52.3676,
       lng: 4.9041,
-      address: "Amsterdam Central Station — Main Hall Info Desk"
+      address: "School Drop Place — Main Entrance",
+      updates: [
+        "Launched ✳ Plus Membership (50% off + Free Delivery)",
+        "Added Stickers & Custom Prints categories",
+        "Added School Drop Places & €1 Normal Delivery"
+      ]
     };
 
     const DEFAULT_PRODUCTS = [
       {
         id: "p_mc1", category: "3d-models", subCategory: "mc-worlds",
-        name: "SkyIsland Survival MC World", price: 0, stock: 99,
+        name: "SkyIsland Survival MC World", price: 0, stock: 99, featured: true, creator: "Owner",
         desc: "Custom Minecraft floating island survival map (.mcworld ready). Free sample download!",
         image: makeSvgImg("MC World", "#16a34a"),
         downloadUrl: "", downloadData: "data:text/plain;charset=utf-8," + encodeURIComponent("Upload your real .mcworld file or Google Drive link in Admin > Edit!"),
@@ -573,29 +602,36 @@
       },
       {
         id: "p_3dm1", category: "3d-models", subCategory: "3d-models",
-        name: "Low-Poly Cube Asset (.obj)", price: 0, stock: 99,
-        desc: "Starter 3D .obj model you can download right away and open in Blender.",
+        name: "Tinkercad Starter Asset (.obj)", price: 0, stock: 99, featured: true, creator: "Owner",
+        desc: "Starter 3D .obj model you can download right away and open in Tinkercad or Blender.",
         image: makeSvgImg("3D Model .OBJ", "#2563eb"),
         downloadUrl: "", downloadData: SAMPLE_OBJ_DATA,
         downloadFilename: "ps-starter-cube.obj", createdAt: 5
       },
       {
         id: "p_3dp1", category: "3d-prints", subCategory: "",
-        name: "Custom PLA 3D Print (Small)", price: 12, stock: 10,
+        name: "Custom PLA 3D Print (Small)", price: 12, stock: 10, featured: true, creator: "Owner",
         desc: "High-detail 3D printed figure or desk gadget in your choice of color.",
         image: makeSvgImg("3D Print", "#7c3aed"),
         downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 4
       },
       {
+        id: "p_stk1", category: "stickers", subCategory: "",
+        name: "Custom Die-Cut Sticker Pack", price: 4, stock: 25, featured: true, creator: "Owner",
+        desc: "Waterproof glossy vinyl stickers for laptops, bottles & notebooks.",
+        image: makeSvgImg("Stickers", "#ec4899"),
+        downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 3.5
+      },
+      {
         id: "p_2dp1", category: "2d-prints", subCategory: "",
-        name: "Glossy A3 Art Poster", price: 15, stock: 15,
+        name: "Glossy A3 Art Poster", price: 15, stock: 15, featured: false, creator: "Owner",
         desc: "Vibrant high-resolution 2D print on thick 250gsm poster paper.",
         image: makeSvgImg("2D Print", "#db2777"),
         downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 3
       },
       {
         id: "p_ai1", category: "2d-to-3d-ai", subCategory: "",
-        name: "Photo to 3D Lithophane / Model", price: 20, stock: 8,
+        name: "Photo to 3D Lithophane / Model", price: 20, stock: 8, featured: false, creator: "Owner",
         desc: "Send any 2D photo or logo—we convert it with AI into a clean 3D mesh or print!",
         image: makeSvgImg("2D to 3D AI", "#0ea5e9"),
         downloadUrl: "", downloadData: "", downloadFilename: "", createdAt: 2
@@ -605,13 +641,15 @@
     const CATEGORY_LABELS = {
       "3d-models": "3D Models",
       "3d-prints": "3D Prints",
+      "stickers": "Stickers",
       "2d-prints": "2D Prints",
-      "2d-to-3d-ai": "2D to 3D AI"
+      "2d-to-3d-ai": "2D to 3D AI",
+      "custom-prints": "Custom Prints"
     };
 
     const SUBCAT_LABELS = {
       "mc-worlds": "MC Worlds",
-      "3d-models": "3D Models",
+      "3d-models": "3D Tinkercad / Models",
       "packs": "Textures & Packs"
     };
 
@@ -619,7 +657,8 @@
       site: { ...DEFAULT_SITE },
       products: [...DEFAULT_PRODUCTS],
       orders: [],
-      users: []
+      users: [],
+      support: []
     };
 
     let fs = null;
@@ -627,6 +666,9 @@
     let currentUserId = localStorage.getItem(SESSION_USER_KEY) || null;
     let isAdminUnlocked = sessionStorage.getItem(SESSION_ADMIN_KEY) === "1";
     let activeTab = "all";
+    let selectedCategory = "all";
+    let catDrawerOpen = true;
+    let activeSettingsSec = "themes";
     let modelSubFilter = "all";
     let authMode = "login";
     let editingProductId = null;
@@ -657,7 +699,7 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // --- SEASONAL THEMES & PARTICLES ---
+    // --- THEMES, ANIMATIONS & CUSTOM DECOR ---
     function getActiveTheme() {
       return localStorage.getItem(USER_THEME_KEY) || state.site.defaultTheme || "default";
     }
@@ -665,6 +707,23 @@
     function applyThemeAndParticles() {
       const theme = getActiveTheme();
       document.body.setAttribute("data-theme", theme);
+
+      const animOff = localStorage.getItem("ps_anim_off") === "1";
+      const decorOff = localStorage.getItem("ps_decor_off") === "1";
+      document.body.classList.toggle("no-anim", animOff);
+      document.body.classList.toggle("no-decor", decorOff);
+
+      const customBg = localStorage.getItem("ps_custom_bg") || "";
+      const bgLayer = document.getElementById("customBgLayer");
+      const user = getCurrentUser();
+      if (bgLayer) {
+        if (customBg && user && user.isPlus) {
+          bgLayer.style.display = "block";
+          bgLayer.style.backgroundImage = (customBg.startsWith("linear") || customBg.startsWith("radial")) ? customBg : `url("${customBg}")`;
+        } else {
+          bgLayer.style.display = "none";
+        }
+      }
 
       const container = document.getElementById("seasonParticles");
       const currentThemeRendered = container.getAttribute("data-rendered-theme");
@@ -677,10 +736,12 @@
       if (theme === "christmas") symbols = ["❄", "✨", "🎄"];
       if (theme === "fall") symbols = ["🍂", "🍁"];
       if (theme === "summer") symbols = ["☀️", "✨"];
+      if (theme === "neon") symbols = ["⚡", "✦"];
+      if (theme === "night") symbols = ["✦", "🌙"];
 
       if (symbols.length === 0) return;
 
-      const count = theme === "summer" ? 7 : 16;
+      const count = (theme === "summer" || theme === "neon" || theme === "night") ? 8 : 16;
       for (let i = 0; i < count; i++) {
         const p = document.createElement("div");
         p.className = "particle";
@@ -698,6 +759,35 @@
       applyThemeAndParticles();
       if (activeTab === "settings") renderMainView();
       showToast("Theme changed to " + themeName.toUpperCase() + "!", "success");
+    }
+
+    function togglePSPref(key, isOff) {
+      if (isOff) localStorage.setItem(key, "1");
+      else localStorage.removeItem(key);
+      applyThemeAndParticles();
+      if (activeTab === "settings") renderMainView();
+    }
+
+    async function setCustomDecorBg(val) {
+      const user = getCurrentUser();
+      if (!user || !user.isPlus) return showToast("✳ Plus membership needed for Custom Decor!", "error");
+      if (!val) localStorage.removeItem("ps_custom_bg");
+      else localStorage.setItem("ps_custom_bg", val);
+      applyThemeAndParticles();
+      if (activeTab === "settings") renderMainView();
+      showToast(val ? "Custom background applied!" : "Custom background removed.", "success");
+    }
+
+    async function uploadCustomDecorBg(e) {
+      const user = getCurrentUser();
+      if (!user || !user.isPlus) return showToast("✳ Plus membership needed!", "error");
+      const file = e.target.files[0];
+      if (!file) return;
+      const dataUrl = await resizeImageFile(file, 900);
+      localStorage.setItem("ps_custom_bg", dataUrl);
+      applyThemeAndParticles();
+      renderMainView();
+      showToast("Custom background uploaded!", "success");
     }
 
     // --- DATABASE (FIREBASE + LOCAL FALLBACK) ---
@@ -771,7 +861,7 @@
           const box = document.getElementById("adminTabContent");
           if (!box.contains(document.activeElement)) openAdminTab("orders");
         }
-        if (activeTab === "settings") {
+        if (activeTab === "settings" && activeSettingsSec === "other") {
           const mainEl = document.getElementById("mainContent");
           if (!mainEl.contains(document.activeElement)) renderMainView();
         }
@@ -780,6 +870,17 @@
       fs.collection("ps_users").onSnapshot(snap => {
         state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderNav();
+        if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "users") {
+          openAdminTab("users");
+        }
+      });
+
+      fs.collection("ps_support").onSnapshot(snap => {
+        state.support = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+        if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "support") {
+          openAdminTab("support");
+        }
       });
     }
 
@@ -827,6 +928,24 @@
       }
     }
 
+    async function dbSaveSupport(msgObj) {
+      if (usingFirebase) await fs.collection("ps_support").doc(msgObj.id).set(msgObj);
+      else {
+        const idx = state.support.findIndex(x => x.id === msgObj.id);
+        if (idx >= 0) state.support[idx] = msgObj;
+        else state.support.unshift(msgObj);
+        saveLocal();
+      }
+    }
+
+    async function dbDeleteSupport(id) {
+      if (usingFirebase) await fs.collection("ps_support").doc(id).delete();
+      else {
+        state.support = state.support.filter(x => x.id !== id);
+        saveLocal();
+      }
+    }
+
     // --- SECRET ADMIN SHORTCUT (Alt + K) ---
     document.addEventListener("keydown", (e) => {
       if (e.altKey && (e.code === "KeyK" || e.key.toLowerCase() === "k")) {
@@ -847,7 +966,7 @@
         sessionStorage.setItem(SESSION_ADMIN_KEY, "1");
         closeModal("secretAdminModal");
         showToast("Admin mode unlocked!", "success");
-        renderNav();
+        renderMainView();
         openAdminModal();
       } else {
         const box = document.getElementById("secretAdminBox");
@@ -863,7 +982,7 @@
       sessionStorage.removeItem(SESSION_ADMIN_KEY);
       closeModal("adminModal");
       showToast("Admin locked.");
-      renderNav();
+      renderMainView();
     }
 
     // --- NAVIGATION & MAIN TABS ---
@@ -871,11 +990,32 @@
       return state.users.find(u => u.id === currentUserId) || null;
     }
 
+    function clickAllProductsTab() {
+      if (activeTab === "all") {
+        catDrawerOpen = !catDrawerOpen;
+        document.getElementById("catDrawer").classList.toggle("open", catDrawerOpen);
+      } else {
+        catDrawerOpen = true;
+        switchMainTab("all");
+      }
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      catDrawerOpen = true;
+      switchMainTab("all");
+    }
+
     function switchMainTab(tab) {
       activeTab = tab;
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
       });
+      document.querySelectorAll("#catDrawer .pill").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-cat") === selectedCategory);
+      });
+      const drawer = document.getElementById("catDrawer");
+      if (drawer) drawer.classList.toggle("open", tab === "all" && catDrawerOpen);
       clearMaps();
       renderMainView();
     }
@@ -885,12 +1025,23 @@
       renderMainView();
     }
 
+    function openSettingsSec(sec) {
+      activeSettingsSec = sec;
+      switchMainTab("settings");
+    }
+
     function renderNav() {
       applyThemeAndParticles();
       document.getElementById("navBrandName").textContent = state.site.name;
       document.getElementById("heroTitle").textContent = "Welcome to " + state.site.name;
       document.getElementById("heroTagline").textContent = state.site.tagline;
       document.title = state.site.name + " — 3D & Print Studio";
+
+      const ul = document.getElementById("updateLogList");
+      if (ul) {
+        const logs = state.site.updates && state.site.updates.length ? state.site.updates : ["Store is online!"];
+        ul.innerHTML = logs.map(u => `<li>${esc(u)}</li>`).join("");
+      }
 
       const user = getCurrentUser();
       const nav = document.getElementById("navActions");
@@ -899,26 +1050,26 @@
 
       let html = "";
       if (!user) {
-        html += `<button class="btn btn-primary btn-sm" onclick="switchMainTab('settings')">Login / Settings</button>`;
-        heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">Go to <strong>Settings</strong> to sign in</span>`;
+        html += `<button class="btn btn-primary btn-sm" onclick="openSettingsSec('account')">Login</button>`;
+        heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">Normal = 3/mo • ✳ Plus = ∞</span>`;
       } else {
         const updates = state.orders.filter(o => o.userId === user.id && o.status !== "pending" && !o.userSeen).length;
         html += `
-          <button class="btn btn-sm" onclick="switchMainTab('settings')">
-            ${esc(user.name)}
+          <button class="btn btn-sm" onclick="openSettingsSec('other')">
+            ${user.isPlus ? "✳ " : ""}${esc(user.name)}
             ${updates > 0 ? `<span class="badge-count">${updates}</span>` : ""}
           </button>
           <button class="btn btn-sm" onclick="logout()">Logout</button>
         `;
-        heroStatus.innerHTML = user.isBusiness
-          ? `<span class="badge badge-accepted">Business: ${esc(user.businessName || user.name)}</span>`
-          : `<span style="font-size:0.85rem;color:var(--muted);">Signed in as <strong>${esc(user.name)}</strong></span>`;
+        heroStatus.innerHTML = user.isPlus
+          ? `<span class="badge badge-accepted">✳ PLUS ACTIVE (50% OFF + Free Delivery)</span>`
+          : (user.isBusiness ? `<span class="badge badge-cat">Business: ${esc(user.businessName || user.name)}</span>` : `<span style="font-size:0.85rem;color:var(--muted);">Plan: <strong>Normal</strong></span>`);
       }
 
       if (isAdminUnlocked) {
         html += `
           <button class="btn btn-dark btn-sm" onclick="openAdminModal()">
-            Admin Panel
+            Beheer
             ${pendingAdminOrders > 0 ? `<span class="badge-count">${pendingAdminOrders}</span>` : ""}
           </button>
           <button class="btn btn-sm" onclick="lockAdmin()">Lock</button>
@@ -932,8 +1083,12 @@
       renderPSExtras();
       const container = document.getElementById("mainContent");
       const hero = document.getElementById("heroSection");
-      hero.style.display = activeTab === "settings" ? "none" : "flex";
+      hero.style.display = activeTab === "all" ? "grid" : "none";
 
+      if (activeTab === "plus") {
+        container.innerHTML = getPlusHtml();
+        return;
+      }
       if (activeTab === "settings") {
         renderSettingsTab(container);
         return;
@@ -941,29 +1096,35 @@
 
       let html = "";
 
-      // Sub-options inside 3D Models tab (MC Worlds, 3D Models, Packs)
-      if (activeTab === "3d-models") {
+      if (selectedCategory === "3d-models") {
         html += `
           <div class="sub-pills">
             <button class="pill ${modelSubFilter === 'all' ? 'active' : ''}" onclick="setModelSubFilter('all')">All 3D Models</button>
             <button class="pill ${modelSubFilter === 'mc-worlds' ? 'active' : ''}" onclick="setModelSubFilter('mc-worlds')">MC Worlds (.mcworld)</button>
-            <button class="pill ${modelSubFilter === '3d-models' ? 'active' : ''}" onclick="setModelSubFilter('3d-models')">3D Assets (.obj / .glb / .stl)</button>
-            <button class="pill ${modelSubFilter === 'packs' ? 'active' : ''}" onclick="setModelSubFilter('packs')">Textures & Packs</button>
+            <button class="pill ${modelSubFilter === '3d-models' ? 'active' : ''}" onclick="setModelSubFilter('3d-models')">3D Tinkercad / Assets</button>
+            <button class="pill ${modelSubFilter === 'packs' ? 'active' : ''}" onclick="setModelSubFilter('packs')">Textures &amp; Packs</button>
           </div>
         `;
       }
 
-      // 2D to 3D AI Interactive Studio
-      if (activeTab === "2d-to-3d-ai") {
+      if (selectedCategory === "2d-to-3d-ai") {
         html += render2Dto3DAIStudioHTML();
       }
 
-      // Filter products
       const query = document.getElementById("searchInput").value.toLowerCase().trim();
+
+      if (selectedCategory === "all" && !query && state.products.length > 0) {
+        const top4 = state.products.filter(p => p.featured).slice(0, 4);
+        const showFeatured = top4.length ? top4 : state.products.slice(0, 4);
+        html += `<div class="sec-title">🔥 Most Bought Products &amp; New</div>`;
+        html += `<div class="featured-grid">` + showFeatured.map((p, idx) => renderProductCard(p, idx)).join("") + `</div>`;
+        html += `<div class="sec-title">🛍️ All Products</div>`;
+      }
+
       const filtered = state.products.filter(p => {
         const cat = p.category || "3d-prints";
-        if (activeTab !== "all" && cat !== activeTab) return false;
-        if (activeTab === "3d-models" && modelSubFilter !== "all" && (p.subCategory || "3d-models") !== modelSubFilter) return false;
+        if (selectedCategory !== "all" && cat !== selectedCategory) return false;
+        if (selectedCategory === "3d-models" && modelSubFilter !== "all" && (p.subCategory || "3d-models") !== modelSubFilter) return false;
         if (query && !(p.name || "").toLowerCase().includes(query) && !(p.desc || "").toLowerCase().includes(query)) return false;
         return true;
       });
@@ -975,17 +1136,18 @@
       }
 
       container.innerHTML = html;
-
-      if (activeTab === "2d-to-3d-ai" && aiLoadedImgObj) {
-        drawAI3DPreview();
-      }
+      if (selectedCategory === "2d-to-3d-ai" && aiLoadedImgObj) drawAI3DPreview();
     }
 
     function renderProductCard(p, idx) {
       const catLabel = CATEGORY_LABELS[p.category] || "Store Item";
       const subLabel = p.category === "3d-models" && p.subCategory ? ` • ${SUBCAT_LABELS[p.subCategory] || p.subCategory}` : "";
       const hasDownload = Boolean(p.downloadUrl || p.downloadData);
-      const isFree = Number(p.price) === 0;
+      const user = getCurrentUser();
+      const hasPlus = Boolean(user && user.isPlus);
+      const basePrice = Number(p.price) || 0;
+      const isFree = basePrice === 0;
+      const finalPrice = hasPlus ? (basePrice * 0.5) : basePrice;
 
       return `
         <div class="card" style="animation-delay: ${Math.min(idx * 0.05, 0.35)}s;">
@@ -995,30 +1157,30 @@
           </div>
           <div class="card-body">
             <div class="card-title">${esc(p.name)}</div>
-            <div class="card-desc">${esc(p.desc)}</div>
+            <div class="card-desc">
+              ${esc(p.desc)}
+              ${p.creator && p.creator !== "Owner" ? `<div style="font-size:0.76rem;color:var(--accent);margin-top:4px;">Created by ${esc(p.creator)} (90/10 split)</div>` : ""}
+            </div>
             <div class="card-meta">
-              <span class="price">${isFree ? "FREE" : "€" + Number(p.price).toFixed(2)}</span>
+              <span class="price">
+                ${isFree ? "FREE" : (hasPlus ? `<s style="font-size:0.85rem;color:var(--muted);">€${basePrice.toFixed(2)}</s> €${finalPrice.toFixed(2)}` : `€${basePrice.toFixed(2)}`)}
+              </span>
               <span class="stock ${p.stock <= 0 ? 'out' : ''}">
-                ${p.stock > 0 ? `${p.stock} available` : 'Out of stock'}
+                ${p.stock > 0 ? `${p.stock} left` : 'Out of stock'}
               </span>
             </div>
             <div style="display:flex; gap:8px; flex-direction:column;">
               ${hasDownload && isFree ? `
-                <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="downloadProduct('${p.id}')">
-                  ⬇ Download File
-                </button>
+                <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="downloadProduct('${p.id}')">⬇ Download File</button>
               ` : ""}
               ${!isFree ? `
                 <button class="btn btn-primary" style="width:100%; justify-content:center;"
-                  ${p.stock <= 0 ? 'disabled' : ''}
-                  onclick="startOrder('${p.id}')">
-                  ${p.stock > 0 ? (hasDownload ? 'Request / Buy IRL' : 'Request to Buy (IRL)') : 'Sold Out'}
+                  ${p.stock <= 0 ? 'disabled' : ''} onclick="startOrder('${p.id}')">
+                  ${p.stock > 0 ? 'Request to Buy (IRL)' : 'Sold Out'}
                 </button>
               ` : ""}
               ${isFree && !hasDownload ? `
-                <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrder('${p.id}')">
-                  Request Free Item
-                </button>
+                <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrder('${p.id}')">Request Free Item</button>
               ` : ""}
             </div>
           </div>
@@ -1042,8 +1204,84 @@
       }
     }
 
+    // --- * PLUS / PREMIUM PAGE ---
+    function getPlusHtml() {
+      const user = getCurrentUser();
+      const isPlus = Boolean(user && user.isPlus);
+      return `
+        <div class="plus-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2>✳ ${esc(state.site.name)} Plus Membership</h2>
+              <p style="color:var(--muted);">Better for long-term buyers! Only <strong>€12 / month</strong> (pay IRL).</p>
+            </div>
+            ${isPlus ? `<span class="badge badge-accepted" style="font-size:0.9rem;padding:6px 14px;">✓ Your ✳ Plus is ACTIVE</span>` : ""}
+          </div>
+
+          <table class="plus-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th class="plus-col">✳ Plus (€12/mo)</th>
+                <th>Normal (Free)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Orders per month</td><td class="plus-col">∞ Unlimited</td><td>3 products per month (*depends)</td></tr>
+              <tr><td>Product Prices</td><td class="plus-col">1/2 Price (50% OFF)</td><td>Normal price</td></tr>
+              <tr><td>Prints</td><td class="plus-col">Custom Prints included</td><td>Only normal prints on page</td></tr>
+              <tr><td>Free Product</td><td class="plus-col">1 Free product / month</td><td>0 free products</td></tr>
+              <tr><td>Delivery Fee</td><td class="plus-col">Free Delivery (€0)</td><td>€1 per normal delivery</td></tr>
+              <tr><td>AI &amp; Support Chat</td><td class="plus-col">∞ Unlimited Chat</td><td>Limited chat</td></tr>
+              <tr><td>Themes &amp; Decor</td><td class="plus-col">Custom Decor &amp; Backgrounds</td><td>Standard themes only</td></tr>
+            </tbody>
+          </table>
+
+          <button class="btn btn-primary" onclick="requestPlusMembership()" ${isPlus ? "disabled" : ""}>
+            ${isPlus ? "✳ Plus Already Active" : "Request ✳ Plus (€12/mo)"}
+          </button>
+        </div>
+      `;
+    }
+
+    async function requestPlusMembership() {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast("Please create an account or login first!");
+        openSettingsSec("account");
+        return;
+      }
+      const order = {
+        id: "ord_" + Date.now(),
+        productId: "plus_membership",
+        productName: "✳ Plus Membership (€12/mo)",
+        price: 12,
+        qty: 1,
+        delivery: "School Drop Place",
+        deliveryFee: 0,
+        userId: user.id,
+        buyerName: user.name,
+        buyerEmail: user.email,
+        buyerContact: user.contact,
+        buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
+        buyerNote: "Requesting * Plus Membership activation",
+        status: "pending",
+        adminMessage: "",
+        pickupAddress: "",
+        pickupLat: state.site.lat,
+        pickupLng: state.site.lng,
+        userSeen: false,
+        createdAt: new Date().toLocaleString(),
+        createdAtTs: Date.now()
+      };
+      await dbSaveOrder(order);
+      showToast("✳ Plus request sent! Admin will activate it after confirmation.", "success");
+    }
+
     // --- 2D TO 3D AI STUDIO ---
     function render2Dto3DAIStudioHTML() {
+      const user = getCurrentUser();
+      const hasPlus = Boolean(user && user.isPlus);
       return `
         <div class="ai-studio">
           <div class="ai-grid">
@@ -1051,7 +1289,8 @@
               <span class="badge badge-cat" style="margin-bottom:8px;">2D → 3D AI Studio</span>
               <h2 style="margin-bottom:6px;">Turn Any 2D Image into 3D</h2>
               <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
-                Upload a 2D logo, sketch, or photo to preview an instant 3D depth render, then send it to us to convert into a real 3D model or 3D print!
+                Upload a 2D logo, sketch, or photo to preview an instant 3D depth render, then send it to us!
+                ${!hasPlus ? "<br/><em>Note: Normal users have limited custom AI requests (✳ Plus gets ∞ unlimited!).</em>" : ""}
               </p>
               <div class="form-group">
                 <label>1. Upload Your 2D Image</label>
@@ -1095,10 +1334,7 @@
       if (!file) return;
       aiUploadedImageData = await resizeImageFile(file, 450);
       const img = new Image();
-      img.onload = () => {
-        aiLoadedImgObj = img;
-        renderMainView();
-      };
+      img.onload = () => { aiLoadedImgObj = img; renderMainView(); };
       img.src = aiUploadedImageData;
     }
 
@@ -1107,16 +1343,10 @@
       if (!canvas || !aiLoadedImgObj) return;
       const ctx = canvas.getContext("2d");
       const depth = parseInt(document.getElementById("aiDepthRange")?.value || "8", 10);
-
       const scale = Math.min(260 / aiLoadedImgObj.width, 190 / aiLoadedImgObj.height);
-      const w = aiLoadedImgObj.width * scale;
-      const h = aiLoadedImgObj.height * scale;
-      const x = (canvas.width - w) / 2;
-      const y = (canvas.height - h) / 2;
-
+      const w = aiLoadedImgObj.width * scale, h = aiLoadedImgObj.height * scale;
+      const x = (canvas.width - w) / 2, y = (canvas.height - h) / 2;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Draw stacked extrusion shadow layers to simulate 3D thickness
       for (let i = depth; i >= 1; i--) {
         ctx.globalAlpha = 0.28;
         ctx.drawImage(aiLoadedImgObj, x - i * 1.3, y + i * 1.3, w, h);
@@ -1146,25 +1376,24 @@
 
     async function sendAIRequestToAdmin() {
       const user = getCurrentUser();
-      if (!user) {
-        showToast("Please sign in inside the Settings tab first!");
-        switchMainTab("settings");
-        return;
-      }
+      if (!user) { showToast("Please login first in Settings!"); openSettingsSec("account"); return; }
       if (!aiUploadedImageData) return showToast("Please upload a 2D image first!", "error");
       const note = document.getElementById("aiCustomNote").value.trim() || "Custom 2D to 3D AI Conversion";
+      const finalPrice = user.isPlus ? 10 : 20;
 
       const order = {
         id: "ord_" + Date.now(),
         productId: "custom_2d_3d",
         productName: "Custom 2D → 3D AI Request",
-        price: 20,
+        price: finalPrice,
         qty: 1,
+        delivery: "School Drop Place",
+        deliveryFee: 0,
         userId: user.id,
         buyerName: user.name,
         buyerEmail: user.email,
         buyerContact: user.contact,
-        buyerBusiness: user.isBusiness ? (user.businessName || "Business Account") : "Personal Account",
+        buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
         buyerNote: note,
         customImage: aiUploadedImageData,
         status: "pending",
@@ -1178,170 +1407,229 @@
       };
 
       await dbSaveOrder(order);
-      showToast("2D image sent to Admin! Track it in Settings.", "success");
+      showToast("2D image sent to Admin! Track it in Settings > Orders.", "success");
     }
 
-    // --- SETTINGS TAB (LOGIN, ACCOUNT, BUSINESS, ORDERS, THEMES) ---
+    // --- SETTINGS TAB (6 SECTIONS FROM PLAN) ---
     function renderSettingsTab(container) {
       const user = getCurrentUser();
       const activeTheme = getActiveTheme();
+      const animOff = localStorage.getItem("ps_anim_off") === "1";
+      const decorOff = localStorage.getItem("ps_decor_off") === "1";
 
-      const themesHtml = `
-        <div class="panel-card" style="margin-bottom:22px;">
-          <h3>Website Theme</h3>
-          <p style="color:var(--muted); font-size:0.88rem; margin-bottom:10px;">Pick a seasonal look for your screen:</p>
-          <div class="theme-grid">
-            <div class="theme-card ${activeTheme === 'default' ? 'active' : ''}" onclick="setUserTheme('default')">
-              <div class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#2563eb);"></div>
-              <strong>Clean</strong>
-            </div>
-            <div class="theme-card ${activeTheme === 'winter' ? 'active' : ''}" onclick="setUserTheme('winter')">
-              <div class="theme-swatch" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></div>
-              <strong>❄ Winter</strong>
-            </div>
-            <div class="theme-card ${activeTheme === 'summer' ? 'active' : ''}" onclick="setUserTheme('summer')">
-              <div class="theme-swatch" style="background:linear-gradient(135deg,#fef3c7,#ea580c);"></div>
-              <strong>☀ Summer</strong>
-            </div>
-            <div class="theme-card ${activeTheme === 'fall' ? 'active' : ''}" onclick="setUserTheme('fall')">
-              <div class="theme-swatch" style="background:linear-gradient(135deg,#ffedd5,#b45309);"></div>
-              <strong>🍂 Fall</strong>
-            </div>
-            <div class="theme-card ${activeTheme === 'christmas' ? 'active' : ''}" onclick="setUserTheme('christmas')">
-              <div class="theme-swatch" style="background:linear-gradient(135deg,#dc2626,#16a34a);"></div>
-              <strong>🎄 Christmas</strong>
-            </div>
-          </div>
-        </div>
-      `;
+      const navBtns = [
+        ["themes", "🎨 Themes / Decor"],
+        ["plus", "✳ Plus"],
+        ["help", "❓ Help / Support"],
+        ["about", "ℹ️ About Us"],
+        ["other", "📦 Orders & Delivery"],
+        ["account", "👤 Account"]
+      ];
 
-      if (!user) {
-        container.innerHTML = themesHtml + `
-          <div class="panel-card" style="max-width:480px; margin:0 auto;">
-            <h3 style="margin-bottom:12px;">Sign In / Create Account</h3>
-            <div class="tabs">
-              <button class="tab-btn ${authMode === 'login' ? 'active' : ''}" onclick="switchAuthMode('login')">Login</button>
-              <button class="tab-btn ${authMode === 'register' ? 'active' : ''}" onclick="switchAuthMode('register')">Create Account</button>
+      let secHtml = "";
+
+      if (activeSettingsSec === "themes") {
+        const isPlus = Boolean(user && user.isPlus);
+        secHtml = `
+          <div class="panel-card">
+            <h3>Themes &amp; Customization</h3>
+            <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">Choose your color style &amp; seasonal theme:</p>
+            <div class="theme-grid">
+              <div class="theme-card ${activeTheme === 'default' ? 'active' : ''}" onclick="setUserTheme('default')"><div class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#2563eb);"></div><strong>Light</strong></div>
+              <div class="theme-card ${activeTheme === 'dark' ? 'active' : ''}" onclick="setUserTheme('dark')"><div class="theme-swatch" style="background:linear-gradient(135deg,#0b1120,#334155);"></div><strong>Dark</strong></div>
+              <div class="theme-card ${activeTheme === 'neon' ? 'active' : ''}" onclick="setUserTheme('neon')"><div class="theme-swatch" style="background:linear-gradient(135deg,#130826,#ec4899);"></div><strong>⚡ Neon</strong></div>
+              <div class="theme-card ${activeTheme === 'night' ? 'active' : ''}" onclick="setUserTheme('night')"><div class="theme-swatch" style="background:linear-gradient(135deg,#030712,#818cf8);"></div><strong>🌙 Night</strong></div>
+              <div class="theme-card ${activeTheme === 'winter' ? 'active' : ''}" onclick="setUserTheme('winter')"><div class="theme-swatch" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></div><strong>❄ Winter</strong></div>
+              <div class="theme-card ${activeTheme === 'summer' ? 'active' : ''}" onclick="setUserTheme('summer')"><div class="theme-swatch" style="background:linear-gradient(135deg,#fef3c7,#ea580c);"></div><strong>☀ Summer</strong></div>
+              <div class="theme-card ${activeTheme === 'fall' ? 'active' : ''}" onclick="setUserTheme('fall')"><div class="theme-swatch" style="background:linear-gradient(135deg,#ffedd5,#b45309);"></div><strong>🍂 Fall</strong></div>
+              <div class="theme-card ${activeTheme === 'christmas' ? 'active' : ''}" onclick="setUserTheme('christmas')"><div class="theme-swatch" style="background:linear-gradient(135deg,#dc2626,#16a34a);"></div><strong>🎄 Christmas</strong></div>
             </div>
-            <form onsubmit="handleAuth(event)">
-              <div id="registerFields" style="display:${authMode === 'register' ? 'block' : 'none'};">
-                <div class="form-group">
-                  <label>Full Name</label>
-                  <input type="text" id="authName" class="form-control" placeholder="e.g. Jordan Smith" />
-                </div>
-                <div class="form-group">
-                  <label>Contact Info (Phone / Discord / WhatsApp)</label>
-                  <input type="text" id="authContact" class="form-control" placeholder="e.g. @jordan" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="authEmail" class="form-control" required placeholder="you@example.com" />
-              </div>
-              <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="authPassword" class="form-control" required placeholder="••••••••" />
-              </div>
-              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
-                ${authMode === 'register' ? 'Register & Sign In' : 'Sign In'}
-              </button>
-            </form>
+
+            <div style="margin-top:20px; display:flex; gap:20px; flex-wrap:wrap;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+                <input type="checkbox" ${!animOff ? "checked" : ""} onchange="togglePSPref('ps_anim_off', !this.checked)" />
+                Animations ON
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+                <input type="checkbox" ${!decorOff ? "checked" : ""} onchange="togglePSPref('ps_decor_off', !this.checked)" />
+                Decor Particles ON
+              </label>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+            <h4>Custom Decor &amp; Background ${!isPlus ? '<span class="badge badge-pending">✳ Plus Needed</span>' : '<span class="badge badge-accepted">Unlocked</span>'}</h4>
+            <p style="font-size:0.84rem;color:var(--muted);margin:4px 0 10px;">Choose a custom background or upload your own photo:</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn btn-sm" onclick="setCustomDecorBg('linear-gradient(135deg,#1e3a8a,#9333ea)')">Blue-Purple</button>
+              <button class="btn btn-sm" onclick="setCustomDecorBg('linear-gradient(135deg,#065f46,#0ea5e9)')">Emerald Sky</button>
+              <button class="btn btn-sm" onclick="setCustomDecorBg('linear-gradient(135deg,#be123c,#f59e0b)')">Sunset Fire</button>
+              <button class="btn btn-sm btn-danger" onclick="setCustomDecorBg('')">Remove</button>
+            </div>
+            <input type="file" accept="image/*" class="form-control" onchange="uploadCustomDecorBg(event)" ${!isPlus ? "disabled" : ""} />
           </div>
         `;
-        return;
       }
 
-      // Logged in view inside Settings tab
-      const myOrders = state.orders.filter(o => o.userId === user.id);
-      myOrders.forEach(async o => {
-        if (o.status !== "pending" && !o.userSeen) {
-          o.userSeen = true;
-          await dbSaveOrder(o);
-        }
-      });
+      if (activeSettingsSec === "plus") {
+        secHtml = getPlusHtml();
+      }
 
-      const ordersHtml = myOrders.length === 0
-        ? `<div class="empty-state">No orders yet.</div>`
-        : myOrders.map(o => `
-          <div class="list-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty).toFixed(2)}</strong>
-              <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
+      if (activeSettingsSec === "help") {
+        secHtml = `
+          <div class="panel-card">
+            <h3>Customer Service &amp; Help</h3>
+            <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
+              Login to send a message directly to Customer Service or talk to the 2D-to-3D AI!
+            </p>
+            ${!user ? `
+              <div class="info-box">You must be logged in to message Customer Service.</div>
+              <button class="btn btn-primary" onclick="openSettingsSec('account')">Go to Login</button>
+            ` : `
+              <form onsubmit="sendSupportMsg(event)">
+                <div class="form-group">
+                  <label>Your Message to Customer Service</label>
+                  <textarea id="supMsgIn" class="form-control" rows="4" required placeholder="Ask about an order, 50% refund, custom print, or pickup..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Message to Customer Service</button>
+              </form>
+            `}
+          </div>
+        `;
+      }
+
+      if (activeSettingsSec === "about") {
+        secHtml = `
+          <div class="panel-card">
+            <h3>About Us &amp; Refund Policy</h3>
+            <p style="margin:10px 0; font-size:0.96rem;">
+              Welcome to <strong>${esc(state.site.name)}</strong>! We create 3D models, Minecraft worlds, 3D prints, posters, stickers, and 2D-to-3D AI conversions.
+            </p>
+            <div class="info-box" style="margin-top:14px;">
+              <strong>50% Refund Policy:</strong><br/>
+              We are a small business, so there's a chance that we sometimes give low-quality products—so we offer a <strong>50% refund</strong> if you manage to give the product back <strong>unharmed</strong>.
             </div>
-            <div style="font-size:0.8rem; color:var(--muted); margin:4px 0;">${esc(o.createdAt)}</div>
-            ${o.buyerNote ? `<div style="font-size:0.85rem;">Note: "${esc(o.buyerNote)}"</div>` : ""}
-            ${o.status === "pending" ? `<div class="info-box" style="margin-top:8px; margin-bottom:0;">Waiting for Admin confirmation...</div>` : ""}
-            ${o.status === "accepted" ? `
-              <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
-                <strong style="color:#166534;">Accepted! Pickup Details:</strong>
-                <p style="margin:4px 0; font-size:0.9rem;"><strong>Message:</strong> ${esc(o.adminMessage)}</p>
-                <p style="margin:4px 0; font-size:0.9rem;"><strong>Location:</strong> ${esc(o.pickupAddress)}</p>
-                <div id="userMap_${o.id}" class="map-box"></div>
-              </div>
-            ` : ""}
-            ${o.status === "rejected" ? `
-              <div style="margin-top:10px; padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; color:#991b1b; font-size:0.88rem;">
-                <strong>Declined:</strong> ${esc(o.adminMessage || "Unavailable.")}
-              </div>
-            ` : ""}
+            <p style="font-size:0.88rem; color:var(--muted);">
+              Creators who submit Minecraft worlds or 3D models keep <strong>90%</strong> while the store takes <strong>10%</strong>.
+            </p>
           </div>
-        `).join("");
+        `;
+      }
 
-      container.innerHTML = themesHtml + `
-        <div class="settings-grid">
-          <div class="panel-card">
-            <h3 style="margin-bottom:14px;">Account & Business Settings</h3>
-            <form onsubmit="saveUserSettings(event)">
-              <div class="form-group">
-                <label>Your Name</label>
-                <input type="text" id="setName" class="form-control" value="${esc(user.name)}" required />
-              </div>
-              <div class="form-group">
-                <label>Contact Info</label>
-                <input type="text" id="setContact" class="form-control" value="${esc(user.contact)}" />
-              </div>
-              <div class="form-group">
-                <label>New Password (optional)</label>
-                <input type="password" id="setPass" class="form-control" placeholder="Leave blank to keep current" />
-              </div>
-              <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-              <div class="form-group">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="bizToggle" ${user.isBusiness ? "checked" : ""} />
-                  Enable Business Account
-                </label>
-              </div>
-              <div class="form-group">
-                <label>Business Name</label>
-                <input type="text" id="bizName" class="form-control" value="${esc(user.businessName)}" placeholder="e.g. TechResell NL" />
-              </div>
-              <div class="form-group">
-                <label>Business Bio</label>
-                <textarea id="bizBio" class="form-control" rows="2">${esc(user.businessBio)}</textarea>
-              </div>
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button type="submit" class="btn btn-primary">Save Settings</button>
-                <button type="button" class="btn" onclick="logout()">Logout</button>
-              </div>
-            </form>
-          </div>
+      if (activeSettingsSec === "other") {
+        if (!user) {
+          secHtml = `<div class="panel-card"><h3>Orders &amp; Delivery</h3><p style="color:var(--muted);margin:8px 0 14px;">Sign in to view your orders, pickup locations, and delivery status.</p><button class="btn btn-primary" onclick="openSettingsSec('account')">Login / Create Account</button></div>`;
+        } else {
+          const myOrders = state.orders.filter(o => o.userId === user.id);
+          myOrders.forEach(async o => {
+            if (o.status !== "pending" && !o.userSeen) { o.userSeen = true; await dbSaveOrder(o); }
+          });
+          secHtml = `
+            <div class="panel-card">
+              <h3 style="margin-bottom:10px;">Delivery &amp; My Orders</h3>
+              <div class="info-box"><strong>Delivery Options:</strong> Beginning: <b>School Drop Places</b> (Free pickup) • Normal Delivery: <b>€1 per delivery</b> (Free for ✳ Plus!).</div>
+              ${myOrders.length === 0 ? `<div class="empty-state">No orders yet.</div>` : myOrders.map(o => `
+                <div class="list-item">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <strong>${esc(o.productName)} (x${o.qty}) — €${Number(o.price * o.qty + (o.deliveryFee || 0)).toFixed(2)}</strong>
+                    <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
+                  </div>
+                  <div style="font-size:0.8rem; color:var(--muted); margin:4px 0;">${esc(o.createdAt)} • ${esc(o.delivery || "School Drop Place")}</div>
+                  ${o.buyerNote ? `<div style="font-size:0.85rem;">Note: "${esc(o.buyerNote)}"</div>` : ""}
+                  ${o.status === "pending" ? `<div class="info-box" style="margin-top:8px; margin-bottom:0;">Waiting for Admin confirmation...</div>` : ""}
+                  ${o.status === "accepted" ? `
+                    <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; color:#14532d;">
+                      <strong>Accepted! Pickup / Drop Details:</strong>
+                      <p style="margin:4px 0; font-size:0.9rem;"><strong>Message:</strong> ${esc(o.adminMessage)}</p>
+                      <p style="margin:4px 0; font-size:0.9rem;"><strong>Location:</strong> ${esc(o.pickupAddress)}</p>
+                      <div id="userMap_${o.id}" class="map-box"></div>
+                    </div>
+                  ` : ""}
+                  ${o.status === "rejected" ? `<div style="margin-top:10px;padding:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#991b1b;font-size:0.88rem;"><strong>Declined:</strong> ${esc(o.adminMessage || "Unavailable.")}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          `;
+          setTimeout(() => {
+            myOrders.filter(o => o.status === "accepted").forEach(o => {
+              initReadMap("userMap_" + o.id, o.pickupLat, o.pickupLng, o.pickupAddress);
+            });
+          }, 40);
+        }
+      }
 
-          <div class="panel-card">
-            <h3 style="margin-bottom:14px;">My Orders & Pickup Messages</h3>
-            ${ordersHtml}
+      if (activeSettingsSec === "account") {
+        if (!user) {
+          secHtml = `
+            <div class="panel-card" style="max-width:460px;">
+              <h3 style="margin-bottom:12px;">Create Account for Free / Sign In</h3>
+              <div class="tabs">
+                <button class="tab-btn ${authMode === 'login' ? 'active' : ''}" onclick="switchAuthMode('login')">Login</button>
+                <button class="tab-btn ${authMode === 'register' ? 'active' : ''}" onclick="switchAuthMode('register')">Create Account</button>
+              </div>
+              <form onsubmit="handleAuth(event)">
+                <div id="registerFields" style="display:${authMode === 'register' ? 'block' : 'none'};">
+                  <div class="form-group"><label>Full Name</label><input type="text" id="authName" class="form-control" placeholder="e.g. Jordan Smith" /></div>
+                  <div class="form-group"><label>Contact Info (Phone / Discord / WhatsApp)</label><input type="text" id="authContact" class="form-control" placeholder="e.g. @jordan" /></div>
+                </div>
+                <div class="form-group"><label>Email</label><input type="email" id="authEmail" class="form-control" required placeholder="you@example.com" /></div>
+                <div class="form-group"><label>Password</label><input type="password" id="authPassword" class="form-control" required placeholder="••••••••" /></div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">${authMode === 'register' ? 'Create Account for Free' : 'Sign In'}</button>
+              </form>
+            </div>
+          `;
+        } else {
+          secHtml = `
+            <div class="panel-card">
+              <h3 style="margin-bottom:14px;">Account &amp; Business Settings</h3>
+              <form onsubmit="saveUserSettings(event)">
+                <div class="form-group"><label>Your Name</label><input type="text" id="setName" class="form-control" value="${esc(user.name)}" required /></div>
+                <div class="form-group"><label>Contact Info</label><input type="text" id="setContact" class="form-control" value="${esc(user.contact)}" /></div>
+                <div class="form-group"><label>New Password (optional)</label><input type="password" id="setPass" class="form-control" placeholder="Leave blank to keep current" /></div>
+                <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+                <div class="form-group"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="bizToggle" ${user.isBusiness ? "checked" : ""} /> Enable Business Account</label></div>
+                <div class="form-group"><label>Business Name</label><input type="text" id="bizName" class="form-control" value="${esc(user.businessName)}" placeholder="e.g. TechResell NL" /></div>
+                <div class="form-group"><label>Business Bio</label><textarea id="bizBio" class="form-control" rows="2">${esc(user.businessBio)}</textarea></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary">Save Settings</button>
+                  <button type="button" class="btn" onclick="logout()">Logout</button>
+                </div>
+              </form>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="settings-shell">
+          <div class="settings-nav">
+            ${navBtns.map(([id, lbl]) => `<button class="set-nav-btn ${activeSettingsSec === id ? 'active' : ''}" onclick="openSettingsSec('${id}')">${lbl}</button>`).join("")}
           </div>
+          <div id="settingsBody">${secHtml}</div>
         </div>
       `;
+    }
 
-      myOrders.filter(o => o.status === "accepted").forEach(o => {
-        initReadMap("userMap_" + o.id, o.pickupLat, o.pickupLng, o.pickupAddress);
+    async function sendSupportMsg(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const text = document.getElementById("supMsgIn").value.trim();
+      if (!text) return;
+      await dbSaveSupport({
+        id: "sup_" + Date.now(),
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        contact: user.contact,
+        text,
+        createdAt: new Date().toLocaleString(),
+        createdAtTs: Date.now()
       });
+      document.getElementById("supMsgIn").value = "";
+      showToast("Message sent to Customer Service!", "success");
     }
 
-    function switchAuthMode(mode) {
-      authMode = mode;
-      renderMainView();
-    }
+    function switchAuthMode(mode) { authMode = mode; renderMainView(); }
 
     async function handleAuth(e) {
       e.preventDefault();
@@ -1363,7 +1651,7 @@
 
         const newUser = {
           id: "u_" + Date.now(), name, email, password,
-          contact: contact || email, isBusiness: false, businessName: "", businessBio: ""
+          contact: contact || email, isPlus: false, isBusiness: false, businessName: "", businessBio: ""
         };
         await dbSaveUser(newUser);
         currentUserId = newUser.id;
@@ -1395,23 +1683,22 @@
       showToast("Account & Business settings saved!", "success");
     }
 
-    // --- PLACE ORDER ---
+    // --- PLACE ORDER WITH DELIVERY & PLUS PRICING ---
     function startOrder(productId) {
       const user = getCurrentUser();
-      if (!user) {
-        showToast("Please sign in first in Settings!");
-        switchMainTab("settings");
-        return;
-      }
+      if (!user) { showToast("Please login first!"); openSettingsSec("account"); return; }
       const p = state.products.find(x => x.id === productId);
       if (!p || p.stock <= 0) return;
 
+      const hasPlus = Boolean(user.isPlus);
+      const unitPrice = hasPlus ? (Number(p.price) * 0.5) : Number(p.price);
+
       document.getElementById("orderModalBody").innerHTML = `
         <div class="info-box">
-          No money is charged online. This sends a request to Admin—once accepted, you'll see the meetup address & map inside <strong>Settings</strong>.
+          ${hasPlus ? "✳ <strong>Plus Discount Applied:</strong> 50% OFF + Free Delivery!" : "Normal Plan: Max 3 orders/month • Normal Delivery costs €1 (School Drop is Free)."}
         </div>
         <div style="margin-bottom:14px;">
-          <strong>${esc(p.name)}</strong> — ${Number(p.price) === 0 ? "FREE" : "€" + Number(p.price).toFixed(2)} (${p.stock} available)
+          <strong>${esc(p.name)}</strong> — ${unitPrice === 0 ? "FREE" : "€" + unitPrice.toFixed(2)} (${p.stock} available)
         </div>
         <form onsubmit="submitOrder(event, '${p.id}')">
           <div class="form-group">
@@ -1419,8 +1706,15 @@
             <input type="number" id="orderQty" class="form-control" value="1" min="1" max="${p.stock}" required />
           </div>
           <div class="form-group">
-            <label>Message to Seller (color, size, pickup time...)</label>
-            <textarea id="orderNote" class="form-control" rows="3" placeholder="e.g. Can meet tomorrow around 4 PM..."></textarea>
+            <label>Delivery Method</label>
+            <select id="orderDelivery" class="form-control">
+              <option value="School Drop Place (Free)">School Drop Place (Free Pickup)</option>
+              <option value="Normal Delivery">${hasPlus ? "Normal Delivery (FREE with ✳ Plus)" : "Normal Delivery (+€1.00)"}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message / Drop Location Note</label>
+            <textarea id="orderNote" class="form-control" rows="3" placeholder="e.g. Color, custom details, or preferred pickup time..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Trade Request</button>
         </form>
@@ -1433,16 +1727,26 @@
       const user = getCurrentUser();
       const p = state.products.find(x => x.id === productId);
       const qty = parseInt(document.getElementById("orderQty").value, 10);
+      const delivery = document.getElementById("orderDelivery").value;
       const note = document.getElementById("orderNote").value.trim();
 
       if (!p || qty < 1 || qty > p.stock) return showToast("Invalid quantity.", "error");
 
+      if (!user.isPlus) {
+        const recentCount = state.orders.filter(o => o.userId === user.id && (Date.now() - (o.createdAtTs || 0) < 30 * 86400000)).length;
+        if (recentCount >= 3) return showToast("Normal plan limit (3/month) reached! Get ✳ Plus for ∞ orders.", "error");
+      }
+
+      const unitPrice = user.isPlus ? (Number(p.price) * 0.5) : Number(p.price);
+      const deliveryFee = (delivery === "Normal Delivery" && !user.isPlus) ? 1 : 0;
+
       const order = {
         id: "ord_" + Date.now(),
-        productId: p.id, productName: p.name, price: p.price, qty,
+        productId: p.id, productName: p.name, price: unitPrice, qty,
+        delivery, deliveryFee, creator: p.creator || "Owner",
         userId: user.id, buyerName: user.name, buyerEmail: user.email,
         buyerContact: user.contact,
-        buyerBusiness: user.isBusiness ? (user.businessName || "Business Account") : "Personal Account",
+        buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
         buyerNote: note, status: "pending", adminMessage: "", pickupAddress: "",
         pickupLat: state.site.lat, pickupLng: state.site.lng, userSeen: false,
         createdAt: new Date().toLocaleString(), createdAtTs: Date.now()
@@ -1451,7 +1755,7 @@
       await dbSaveOrder(order);
       closeModal("orderModal");
       renderNav();
-      showToast("Request sent! Check Settings for updates.", "success");
+      showToast("Request sent! Track it in Settings > Orders & Delivery.", "success");
     }
 
     // --- ADMIN PANEL (BEHEER) ---
@@ -1463,7 +1767,6 @@
     }
 
     function renderPSExtras() {
-      // Live Announcement Bar
       const annBar = document.getElementById("psAnnBar");
       const ann = state.site.announcement;
       if (annBar) {
@@ -1479,7 +1782,6 @@
         }
       }
 
-      // Maintenance Lock Screen
       const maintEl = document.getElementById("psMaintScreen");
       const lock = state.site.siteLock;
       if (maintEl) {
@@ -1512,9 +1814,12 @@
     }
 
     const ADMIN_META = {
-      orders:   ["Orders & Overview", "Review incoming IRL trade & 2D-to-3D AI requests"],
-      products: ["Manage Products", "Add, edit, upload images from your laptop, or adjust stock"],
+      orders:   ["Orders & Money Division", "Review requests and track 90/10 profit splits"],
+      products: ["Manage Products", "Add, edit, upload images from your laptop, or mark Featured"],
       trash:    ["Trash / Undo", "Restore products you accidentally deleted"],
+      users:    ["Users & ✳ Plus", "Grant or remove ✳ Plus membership on user accounts"],
+      support:  ["Customer Service Inbox", "Messages sent from Settings > Help"],
+      updates:  ["Update Log Editor", "Edit the Update Log card shown on the homepage"],
       announce: ["Announcement Banner", "Show a live message bar at the top of your store"],
       status:   ["Site Status (Maintenance)", "Temporarily close the shop for visitors while you edit"],
       site:     ["Edit Website & Map", "Change website name, default theme, and pickup map pin"],
@@ -1539,13 +1844,18 @@
 
       if (tab === "orders") {
         const pendingCnt = state.orders.filter(o => o.status === "pending").length;
-        const acceptedCnt = state.orders.filter(o => o.status === "accepted").length;
+        const accepted = state.orders.filter(o => o.status === "accepted");
+        const totalRev = accepted.reduce((sum, o) => sum + (Number(o.price || 0) * Number(o.qty || 1)) + Number(o.deliveryFee || 0), 0);
+        const owner10 = totalRev * 0.10;
+        const creator90 = totalRev * 0.90;
+
         const statsHtml = `
           <div class="ps-stat-grid">
-            <div class="ps-stat"><b>${pendingCnt}</b><span>Pending Requests</span></div>
-            <div class="ps-stat"><b>${state.products.length}</b><span>Posted Products</span></div>
-            <div class="ps-stat"><b>${acceptedCnt}</b><span>Accepted Trades</span></div>
+            <div class="ps-stat"><b>${pendingCnt}</b><span>Pending Orders</span></div>
+            <div class="ps-stat"><b>€${totalRev.toFixed(2)}</b><span>Total Sales (Accepted)</span></div>
+            <div class="ps-stat"><b>€${owner10.toFixed(2)} / €${creator90.toFixed(2)}</b><span>Owner 10% / Creator 90%</span></div>
           </div>
+          <div class="info-box"><strong>Money Division:</strong> Every 3 days, sales are divided (90% Creator / 10% Owner — company shares).</div>
         `;
 
         if (state.orders.length === 0) {
@@ -1555,11 +1865,11 @@
         box.innerHTML = syncWarn + statsHtml + state.orders.map(o => `
           <div class="list-item">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty).toFixed(2)}</strong>
+              <strong>${esc(o.productName)} (x${o.qty}) — €${(o.price * o.qty + (o.deliveryFee || 0)).toFixed(2)}</strong>
               <span class="badge badge-${o.status}">${o.status.toUpperCase()}</span>
             </div>
             <div style="font-size:0.86rem; margin-top:6px;">
-              <strong>Buyer:</strong> ${esc(o.buyerName)} (${esc(o.buyerBusiness)})<br/>
+              <strong>Buyer:</strong> ${esc(o.buyerName)} (${esc(o.buyerBusiness)}) | <strong>Delivery:</strong> ${esc(o.delivery || "School Drop")}<br/>
               <strong>Contact:</strong> ${esc(o.buyerContact)} | <strong>Email:</strong> ${esc(o.buyerEmail)}<br/>
               ${o.buyerNote ? `<strong>Note:</strong> "${esc(o.buyerNote)}"` : ""}
             </div>
@@ -1568,14 +1878,14 @@
               <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
                 <div class="form-group">
                   <label>Confirmation Message to Buyer</label>
-                  <input type="text" id="msg_${o.id}" class="form-control" value="Approved! Come pick it up tomorrow between 12:00 and 18:00." />
+                  <input type="text" id="msg_${o.id}" class="form-control" value="Approved! Ready at drop location." />
                 </div>
                 <div class="form-group">
-                  <label>Pickup Address</label>
+                  <label>Pickup / Drop Address</label>
                   <input type="text" id="addr_${o.id}" class="form-control" value="${esc(state.site.address)}" />
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn btn-success btn-sm" onclick="acceptOrder('${o.id}')">Accept & Send Pickup Location</button>
+                  <button class="btn btn-success btn-sm" onclick="acceptOrder('${o.id}')">Accept &amp; Send Location</button>
                   <button class="btn btn-danger btn-sm" onclick="rejectOrder('${o.id}')">Decline</button>
                 </div>
               </div>
@@ -1598,37 +1908,44 @@
             </div>
             <div class="row">
               <div class="form-group">
-                <label>Tab / Category</label>
+                <label>Category</label>
                 <select id="pCat" class="form-control" onchange="toggleSubCatField()">
                   <option value="3d-models">3D Models</option>
                   <option value="3d-prints">3D Prints</option>
+                  <option value="stickers">Stickers</option>
                   <option value="2d-prints">2D Prints</option>
                   <option value="2d-to-3d-ai">2D to 3D AI</option>
+                  <option value="custom-prints">Custom Prints</option>
                 </select>
               </div>
               <div class="form-group" id="subCatWrap">
                 <label>3D Models Type</label>
                 <select id="pSubCat" class="form-control">
                   <option value="mc-worlds">MC Worlds (.mcworld)</option>
-                  <option value="3d-models">3D Models / Assets</option>
-                  <option value="packs">Textures & Packs</option>
+                  <option value="3d-models">3D Tinkercad / Models</option>
+                  <option value="packs">Textures &amp; Packs</option>
                 </select>
               </div>
             </div>
             <div class="row">
               <div class="form-group">
                 <label>Product Title</label>
-                <input type="text" id="pName" class="form-control" required placeholder="e.g. Custom MC Skyblock World" />
+                <input type="text" id="pName" class="form-control" required placeholder="e.g. Custom Sticker Pack" />
               </div>
               <div class="row">
-                <div class="form-group">
-                  <label>Price (€ — 0 for Free)</label>
-                  <input type="number" step="0.01" id="pPrice" class="form-control" required value="0" min="0" />
-                </div>
-                <div class="form-group">
-                  <label>Stock Qty</label>
-                  <input type="number" id="pStock" class="form-control" required value="10" min="0" />
-                </div>
+                <div class="form-group"><label>Price (€)</label><input type="number" step="0.01" id="pPrice" class="form-control" required value="0" min="0" /></div>
+                <div class="form-group"><label>Stock Qty</label><input type="number" id="pStock" class="form-control" required value="10" min="0" /></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="form-group">
+                <label>Created By (for 90% / 10% split)</label>
+                <input type="text" id="pCreator" class="form-control" value="Owner" placeholder="e.g. Owner or Friend's Name" />
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;padding-top:22px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" id="pFeatured" /> Show in "Most Bought &amp; New"
+                </label>
               </div>
             </div>
             <div class="form-group">
@@ -1636,28 +1953,14 @@
               <textarea id="pDesc" class="form-control" rows="2" required placeholder="Details, file type, size..."></textarea>
             </div>
             <div class="row">
-              <div class="form-group">
-                <label>Product Image URL (optional)</label>
-                <input type="url" id="pImgUrl" class="form-control" placeholder="https://..." />
-              </div>
-              <div class="form-group">
-                <label>OR Upload Image from Laptop</label>
-                <input type="file" id="pImgFile" class="form-control" accept="image/*" />
-              </div>
+              <div class="form-group"><label>Product Image URL (optional)</label><input type="url" id="pImgUrl" class="form-control" placeholder="https://..." /></div>
+              <div class="form-group"><label>OR Upload Image from Laptop</label><input type="file" id="pImgFile" class="form-control" accept="image/*" /></div>
             </div>
             <div class="row">
-              <div class="form-group">
-                <label>Download Link (Google Drive / MediaFire URL)</label>
-                <input type="url" id="pDlUrl" class="form-control" placeholder="Optional for MC Worlds / 3D files" />
-              </div>
-              <div class="form-group">
-                <label>OR Upload Small File (&lt;650KB: .obj, .mcworld)</label>
-                <input type="file" id="pDlFile" class="form-control" />
-              </div>
+              <div class="form-group"><label>Download Link (Google Drive / MediaFire)</label><input type="url" id="pDlUrl" class="form-control" placeholder="Optional for MC Worlds / 3D files" /></div>
+              <div class="form-group"><label>OR Upload Small File (&lt;650KB)</label><input type="file" id="pDlFile" class="form-control" /></div>
             </div>
-            <div id="editImgHint" style="display:none; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-              Leave image/file inputs blank to keep the current ones.
-            </div>
+            <div id="editImgHint" style="display:none; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Leave image/file inputs blank to keep current ones.</div>
             <button type="submit" id="productFormSubmitBtn" class="btn btn-primary">Add Product</button>
           </form>
           <h4 style="margin:16px 0 8px;">Posted Products</h4>
@@ -1670,33 +1973,73 @@
       if (tab === "trash") {
         box.innerHTML = syncWarn + (trashProducts.length === 0
           ? `<div class="empty-state">Trash is empty. Deleted products appear here so you can restore them!</div>`
-          : `
-            <div style="margin-bottom:12px;">
-              <button class="btn btn-danger btn-sm" onclick="emptyPSTrash()">Empty Trash</button>
-            </div>
-            ${trashProducts.map((p, i) => `
+          : `<div style="margin-bottom:12px;"><button class="btn btn-danger btn-sm" onclick="emptyPSTrash()">Empty Trash</button></div>` +
+            trashProducts.map((p, i) => `
               <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                 <div style="display:flex; align-items:center; gap:10px;">
                   <img src="${esc(p.image)}" style="width:46px; height:46px; object-fit:cover; border-radius:8px;" />
-                  <div>
-                    <strong>${esc(p.name)}</strong><br/>
-                    <span style="font-size:0.8rem; color:var(--muted);">Deleted at ${esc(p.deletedAt || "")}</span>
-                  </div>
+                  <div><strong>${esc(p.name)}</strong><br/><span style="font-size:0.8rem;color:var(--muted);">Deleted at ${esc(p.deletedAt || "")}</span></div>
                 </div>
                 <button class="btn btn-primary btn-sm" onclick="restoreTrashProduct(${i})">↩️ Restore</button>
               </div>
-            `).join("")}
-          `);
+            `).join(""));
+      }
+
+      if (tab === "users") {
+        box.innerHTML = syncWarn + (state.users.length === 0
+          ? `<div class="empty-state">No registered users yet.</div>`
+          : state.users.map(u => `
+            <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong>${u.isPlus ? "✳ " : ""}${esc(u.name)}</strong> (${esc(u.email)})<br/>
+                <span style="font-size:0.8rem;color:var(--muted);">Contact: ${esc(u.contact)} • Plan: ${u.isPlus ? "✳ PLUS" : "Normal"}</span>
+              </div>
+              <button class="btn btn-sm ${u.isPlus ? 'btn-danger' : 'btn-primary'}" onclick="toggleUserPlus('${u.id}')">
+                ${u.isPlus ? "Remove ✳ Plus" : "Grant ✳ Plus"}
+              </button>
+            </div>
+          `).join(""));
+      }
+
+      if (tab === "support") {
+        box.innerHTML = syncWarn + (state.support.length === 0
+          ? `<div class="empty-state">No customer service messages yet.</div>`
+          : state.support.map(m => `
+            <div class="list-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+              <div>
+                <strong>${esc(m.name)}</strong> (${esc(m.contact)} | ${esc(m.email)})<br/>
+                <span style="font-size:0.78rem; color:var(--muted);">${esc(m.createdAt)}</span>
+                <p style="margin-top:6px;">${esc(m.text)}</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteSupportMsg('${m.id}')">Resolve</button>
+            </div>
+          `).join(""));
+      }
+
+      if (tab === "updates") {
+        const logs = state.site.updates || [];
+        box.innerHTML = syncWarn + `
+          <form onsubmit="addUpdateLogEntry(event)" class="list-item" style="background:#fff;">
+            <div class="form-group">
+              <label>Add New Update Log Item (shown on Homepage)</label>
+              <input type="text" id="newUpdateText" class="form-control" required placeholder="e.g. Added 3 new Minecraft Worlds!" />
+            </div>
+            <button type="submit" class="btn btn-primary">Add to Update Log</button>
+          </form>
+          ${logs.map((txt, i) => `
+            <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <span>• ${esc(txt)}</span>
+              <button class="btn btn-danger btn-sm" onclick="removeUpdateLogEntry(${i})">Delete</button>
+            </div>
+          `).join("")}
+        `;
       }
 
       if (tab === "announce") {
         const ann = state.site.announcement || { text: "", color: "#2563eb" };
         box.innerHTML = syncWarn + `
           <form onsubmit="savePSAnnouncement(event)" class="list-item" style="background:#fff;">
-            <div class="form-group">
-              <label>Announcement Message</label>
-              <input type="text" id="annTextIn" class="form-control" value="${esc(ann.text)}" placeholder="e.g. New Minecraft Worlds & 3D Prints added today!" />
-            </div>
+            <div class="form-group"><label>Announcement Message</label><input type="text" id="annTextIn" class="form-control" value="${esc(ann.text)}" placeholder="e.g. New Minecraft Worlds & 3D Prints added today!" /></div>
             <div class="form-group">
               <label>Banner Color</label>
               <select id="annColorIn" class="form-control">
@@ -1718,20 +2061,9 @@
         const lock = state.site.siteLock || { on: false, title: "Store Under Maintenance", msg: "Updating products & prints. Back soon!" };
         box.innerHTML = syncWarn + `
           <form onsubmit="savePSSiteLock(event)" class="list-item" style="background:#fff;">
-            <div class="form-group">
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="lockOnIn" ${lock.on ? "checked" : ""} />
-                Close Website for Visitors (Only Admin can access with Alt + K)
-              </label>
-            </div>
-            <div class="form-group">
-              <label>Maintenance Title</label>
-              <input type="text" id="lockTitleIn" class="form-control" value="${esc(lock.title)}" required />
-            </div>
-            <div class="form-group">
-              <label>Message Shown to Visitors</label>
-              <textarea id="lockMsgIn" class="form-control" rows="3" required>${esc(lock.msg)}</textarea>
-            </div>
+            <div class="form-group"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="lockOnIn" ${lock.on ? "checked" : ""} /> Close Website for Visitors (Only Admin with Alt + K)</label></div>
+            <div class="form-group"><label>Maintenance Title</label><input type="text" id="lockTitleIn" class="form-control" value="${esc(lock.title)}" required /></div>
+            <div class="form-group"><label>Message Shown to Visitors</label><textarea id="lockMsgIn" class="form-control" rows="3" required>${esc(lock.msg)}</textarea></div>
             <button type="submit" class="btn btn-primary">Save Site Status</button>
           </form>
         `;
@@ -1741,14 +2073,14 @@
         box.innerHTML = syncWarn + `
           <form onsubmit="saveSiteSettings(event)" class="list-item" style="background:#fff;">
             <div class="row">
-              <div class="form-group">
-                <label>Website Name</label>
-                <input type="text" id="siteName" class="form-control" value="${esc(state.site.name)}" required />
-              </div>
+              <div class="form-group"><label>Website Name</label><input type="text" id="siteName" class="form-control" value="${esc(state.site.name)}" required /></div>
               <div class="form-group">
                 <label>Default Website Theme</label>
                 <select id="siteDefaultTheme" class="form-control">
-                  <option value="default" ${state.site.defaultTheme === 'default' ? 'selected' : ''}>Clean Default</option>
+                  <option value="default" ${state.site.defaultTheme === 'default' ? 'selected' : ''}>Light</option>
+                  <option value="dark" ${state.site.defaultTheme === 'dark' ? 'selected' : ''}>Dark</option>
+                  <option value="neon" ${state.site.defaultTheme === 'neon' ? 'selected' : ''}>Neon</option>
+                  <option value="night" ${state.site.defaultTheme === 'night' ? 'selected' : ''}>Night</option>
                   <option value="winter" ${state.site.defaultTheme === 'winter' ? 'selected' : ''}>Winter</option>
                   <option value="summer" ${state.site.defaultTheme === 'summer' ? 'selected' : ''}>Summer</option>
                   <option value="fall" ${state.site.defaultTheme === 'fall' ? 'selected' : ''}>Fall</option>
@@ -1756,21 +2088,15 @@
                 </select>
               </div>
             </div>
+            <div class="form-group"><label>Homepage Tagline</label><input type="text" id="siteTagline" class="form-control" value="${esc(state.site.tagline)}" required /></div>
+            <div class="form-group"><label>Default Drop / Pickup Address</label><input type="text" id="siteAddr" class="form-control" value="${esc(state.site.address)}" required /></div>
             <div class="form-group">
-              <label>Homepage Tagline</label>
-              <input type="text" id="siteTagline" class="form-control" value="${esc(state.site.tagline)}" required />
-            </div>
-            <div class="form-group">
-              <label>Default Meetup Address</label>
-              <input type="text" id="siteAddr" class="form-control" value="${esc(state.site.address)}" required />
-            </div>
-            <div class="form-group">
-              <label>Click Map to Set Pickup Pin (Lat: <span id="latDisp">${state.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${state.site.lng.toFixed(4)}</span>)</label>
+              <label>Click Map to Set Drop Pin (Lat: <span id="latDisp">${state.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${state.site.lng.toFixed(4)}</span>)</label>
               <div id="adminMap" class="map-box"></div>
             </div>
             <input type="hidden" id="siteLat" value="${state.site.lat}" />
             <input type="hidden" id="siteLng" value="${state.site.lng}" />
-            <button type="submit" class="btn btn-primary">Save Website & Map</button>
+            <button type="submit" class="btn btn-primary">Save Website &amp; Map</button>
           </form>
         `;
         initAdminPickerMap();
@@ -1780,20 +2106,50 @@
         box.innerHTML = syncWarn + `
           <div class="list-item" style="background:#fff;">
             <h4 style="margin-bottom:6px;">Download Backup</h4>
-            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-              Save all your products, orders, and site settings as a single <code>.json</code> file on your laptop.
-            </p>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">Save your products, orders, and settings as a <code>.json</code> file.</p>
             <button class="btn btn-primary" onclick="downloadPSBackup()">💾 Download Backup (.json)</button>
           </div>
           <div class="list-item" style="background:#fff;">
             <h4 style="margin-bottom:6px;">Restore Backup</h4>
-            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-              Load a previously saved <code>.json</code> backup file.
-            </p>
             <input type="file" accept=".json" class="form-control" onchange="restorePSBackup(event)" />
           </div>
         `;
       }
+    }
+
+    async function toggleUserPlus(userId) {
+      const u = state.users.find(x => x.id === userId);
+      if (!u) return;
+      u.isPlus = !u.isPlus;
+      await dbSaveUser(u);
+      renderMainView();
+      openAdminTab("users");
+      showToast(u.isPlus ? `✳ Plus granted to ${u.name}!` : `✳ Plus removed from ${u.name}.`, "success");
+    }
+
+    async function deleteSupportMsg(id) {
+      await dbDeleteSupport(id);
+      openAdminTab("support");
+      showToast("Support message resolved.");
+    }
+
+    async function addUpdateLogEntry(e) {
+      e.preventDefault();
+      const txt = document.getElementById("newUpdateText").value.trim();
+      if (!txt) return;
+      const updates = [txt, ...(state.site.updates || [])].slice(0, 6);
+      await dbSaveSite({ ...state.site, updates });
+      renderMainView();
+      openAdminTab("updates");
+      showToast("Update Log updated!", "success");
+    }
+
+    async function removeUpdateLogEntry(idx) {
+      const updates = [...(state.site.updates || [])];
+      updates.splice(idx, 1);
+      await dbSaveSite({ ...state.site, updates });
+      renderMainView();
+      openAdminTab("updates");
     }
 
     async function restoreTrashProduct(idx) {
@@ -1820,15 +2176,13 @@
       e.preventDefault();
       const text = document.getElementById("annTextIn").value.trim();
       const color = document.getElementById("annColorIn").value;
-      const updated = { ...state.site, announcement: text ? { id: "ann_" + Date.now(), text, color } : null };
-      await dbSaveSite(updated);
+      await dbSaveSite({ ...state.site, announcement: text ? { id: "ann_" + Date.now(), text, color } : null });
       renderMainView();
       showToast(text ? "Announcement is now live!" : "Announcement cleared.", "success");
     }
 
     async function clearPSAnnouncement() {
-      const updated = { ...state.site, announcement: null };
-      await dbSaveSite(updated);
+      await dbSaveSite({ ...state.site, announcement: null });
       renderMainView();
       openAdminTab("announce");
       showToast("Announcement removed.");
@@ -1841,8 +2195,7 @@
         title: document.getElementById("lockTitleIn").value.trim(),
         msg: document.getElementById("lockMsgIn").value.trim()
       };
-      const updated = { ...state.site, siteLock: lock };
-      await dbSaveSite(updated);
+      await dbSaveSite({ ...state.site, siteLock: lock });
       renderMainView();
       showToast(lock.on ? "Store closed for visitors!" : "Store is open!", "success");
     }
@@ -1851,11 +2204,8 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "ps-shop-backup.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      a.href = url; a.download = "ps-shop-backup.json";
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       showToast("Backup downloaded!", "success");
     }
@@ -1871,9 +2221,7 @@
         for (const p of parsed.products) await dbSaveProduct(p);
         renderMainView();
         showToast("Backup restored!", "success");
-      } catch (err) {
-        showToast("Backup error: " + err.message, "error");
-      }
+      } catch (err) { showToast("Backup error: " + err.message, "error"); }
       e.target.value = "";
     }
 
@@ -1895,9 +2243,9 @@
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="${esc(p.image)}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />
             <div>
-              <strong>${esc(p.name)}</strong> (${esc(CATEGORY_LABELS[p.category] || "Store")})<br/>
+              <strong>${esc(p.name)}</strong> (${esc(CATEGORY_LABELS[p.category] || "Store")}) ${p.featured ? "🔥" : ""}<br/>
               <span style="font-size:0.82rem; color:var(--muted);">
-                ${Number(p.price) === 0 ? "FREE" : "€" + Number(p.price).toFixed(2)} • Stock: ${p.stock}
+                ${Number(p.price) === 0 ? "FREE" : "€" + Number(p.price).toFixed(2)} • Stock: ${p.stock} • By: ${esc(p.creator || "Owner")}
               </span>
             </div>
           </div>
@@ -1930,6 +2278,8 @@
       document.getElementById("pName").value = p.name;
       document.getElementById("pPrice").value = p.price;
       document.getElementById("pStock").value = p.stock;
+      document.getElementById("pCreator").value = p.creator || "Owner";
+      document.getElementById("pFeatured").checked = Boolean(p.featured);
       document.getElementById("pDesc").value = p.desc;
       document.getElementById("pImgUrl").value = (p.image && p.image.startsWith("http")) ? p.image : "";
       document.getElementById("pDlUrl").value = p.downloadUrl || "";
@@ -1947,6 +2297,8 @@
       document.getElementById("adminProductForm").reset();
       document.getElementById("pStock").value = 10;
       document.getElementById("pPrice").value = 0;
+      document.getElementById("pCreator").value = "Owner";
+      document.getElementById("pFeatured").checked = false;
       document.getElementById("productFormHeading").textContent = "Add New Product";
       document.getElementById("productFormSubmitBtn").textContent = "Add Product";
       document.getElementById("cancelEditBtn").style.display = "none";
@@ -1988,6 +2340,8 @@
       const name = document.getElementById("pName").value.trim();
       const price = parseFloat(document.getElementById("pPrice").value);
       const stock = parseInt(document.getElementById("pStock").value, 10);
+      const creator = document.getElementById("pCreator").value.trim() || "Owner";
+      const featured = document.getElementById("pFeatured").checked;
       const desc = document.getElementById("pDesc").value.trim();
       const imgUrl = document.getElementById("pImgUrl").value.trim();
       const imgFile = document.getElementById("pImgFile");
@@ -2016,7 +2370,7 @@
       const existing = editingProductId ? state.products.find(x => x.id === editingProductId) : null;
       const prod = {
         id: editingProductId || ("p_" + Date.now()),
-        category, subCategory, name, price, stock, desc, image,
+        category, subCategory, name, price, stock, creator, featured, desc, image,
         downloadUrl: dlUrl, downloadData, downloadFilename,
         createdAt: existing ? (existing.createdAt || Date.now()) : Date.now()
       };
