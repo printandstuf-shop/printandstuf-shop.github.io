@@ -81,7 +81,7 @@
     }
 
     body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }
-    body.no-decor #seasonParticles { display: none !important; }
+   body.no-decor #seasonParticles, body.no-decor #eventEdgeDecor { display: none !important; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -121,65 +121,76 @@
       100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
     }
 
-    /* Seasonal Particle Layer & Custom Background */
-    #seasonParticles { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
-    .particle { position: fixed; top: -10vh; user-select: none; pointer-events: none; animation: fallDown linear infinite; }
-    #customBgLayer {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0.85; display: none;
-}
+    /* Live Wallpaper Canvas, Image Layer, Particles & Event Edge Decor */
+  #customBgLayer {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    opacity: 0.9; display: none;
+  }
+  #customBgLayer.live-aurora {
+    background: linear-gradient(125deg, #0f172a, #3b0764, #0ea5e9, #10b981, #7e22ce) !important;
+    background-size: 350% 350% !important;
+    animation: auroraMove 14s ease infinite; opacity: 1;
+  }
+  @keyframes auroraMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  @keyframes edgeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes santaGlide { 0%, 100% { transform: translateX(14px) translateY(0); } 50% { transform: translateX(-10px) translateY(-10px); } }
 
-    /* Navbar */
-    header {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px 0 24px;
-      transition: border-color 0.3s ease;
-    }
-    .header-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      padding-bottom: 12px;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 900;
-      color: var(--text); cursor: pointer; letter-spacing: -0.02em; transition: transform 0.2s ease;
-    }
-    .brand:hover { transform: scale(1.03); }
-    .brand-logo-img { height: 40px; width: auto; object-fit: contain; display: block; filter: drop-shadow(0 3px 8px rgba(88, 28, 135, 0.25)); }
-    .brand-dot {
-      width: 13px; height: 13px; border-radius: 50%; background: var(--accent);
-      display: inline-block; box-shadow: 0 0 0 4px var(--accent-soft); transition: background 0.3s ease;
-    }
-    .search-bar {
-      flex: 1; max-width: 440px; min-width: 190px;
-      display: flex; align-items: center; background: rgba(15, 23, 42, 0.05);
-      border: 1px solid var(--border); border-radius: 99px; padding: 7px 16px;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    }
-    .search-bar:focus-within {
-      background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem; color: var(--text); }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #liveBgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+  #seasonParticles { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+  .particle { position: fixed; top: -10vh; user-select: none; pointer-events: none; animation: fallDown linear infinite; }
+  #eventEdgeDecor { position: fixed; inset: 0; pointer-events: none; z-index: 95; overflow: hidden; }
+  .edge-corner { position: fixed; font-size: 3rem; line-height: 1; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35)); }
+  .edge-br { bottom: 14px; right: 16px; animation: santaGlide 4.2s ease-in-out infinite; }
+  .edge-bl { bottom: 12px; left: 16px; animation: edgeFloat 3.6s ease-in-out infinite; }
+  .edge-tr { top: 84px; right: 18px; font-size: 2.1rem; animation: edgeFloat 3.2s ease-in-out infinite; }
+  .edge-banner-strip { position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 120; pointer-events: none; }
 
-    /* Main Category Tabs Bar */
-    .main-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .main-tabs::-webkit-scrollbar { display: none; }
-    .nav-tab {
-      padding: 10px 16px; border: none; background: none; font-weight: 700; font-size: 0.92rem;
-      color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap;
-      transition: color 0.2s, border-color 0.2s;
-    }
-    .nav-tab:hover { color: var(--text); }
-    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-    /* All Products Category Drawer */
-    .cat-drawer {
-      display: none; gap: 8px; flex-wrap: wrap; padding: 10px 0 12px;
-      border-top: 1px solid var(--border); animation: fadeSlideUp 0.25s ease;
-    }
-    .cat-drawer.open { display: flex; }
+  /* Sleek Pill Navbar */
+  header { position: sticky; top: 10px; z-index: 100; max-width: 1220px; margin: 10px auto 0; padding: 0 16px; }
+  .pill-navbar {
+    background: rgba(15, 17, 28, 0.86); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+    padding: 7px 10px 7px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; box-shadow: 0 14px 36px rgba(10,10,25,0.28); color: #fff;
+  }
+  .nav-left, .nav-right, .nav-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: 900; color: #fff; cursor: pointer; }
+  .brand-logo-img { height: 34px; width: auto; object-fit: contain; display: block; }
+  .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .main-tabs {
+    display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.09); border-radius: 999px; padding: 4px; overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 7px 15px; border: none; border-radius: 999px; background: transparent;
+    font-weight: 700; font-size: 0.85rem; color: rgba(255,255,255,0.78); white-space: nowrap; transition: 0.2s;
+  }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .nav-tab.active { background: #fff; color: #0f172a; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+  .search-bar {
+    width: 200px; display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 6px 13px; transition: 0.2s;
+  }
+  .search-bar:focus-within { width: 245px; background: rgba(255,255,255,0.18); }
+  .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.84rem; color: #fff; }
+  .search-bar input::placeholder { color: rgba(255,255,255,0.6); }
+  .nav-pill-btn {
+    padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 0.82rem;
+    display: inline-flex; align-items: center; gap: 5px; transition: 0.18s;
+  }
+  .nav-pill-btn:hover { background: rgba(255,255,255,0.2); }
+  .nav-pill-btn.primary { background: #fff; color: #0f172a; border-color: #fff; }
+  .nav-pill-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cat-drawer {
+    display: none; gap: 7px; flex-wrap: wrap; justify-content: center; margin: 10px auto 0;
+    padding: 8px 12px; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 999px; width: fit-content; max-width: 100%;
+  }
+  .cat-drawer.open { display: flex; }
+  @media (max-width: 900px) { .pill-navbar { border-radius: 22px; } .search-bar { width: 100%; order: 3; } }
 
     /* Sub-filters (for 3D Models) */
     .sub-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; animation: fadeSlideUp 0.3s ease; }
@@ -353,6 +364,7 @@
     .map-box { width: 100%; height: 250px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; z-index: 1; }
     .info-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
     .warn-box { background: #fefce8; border: 1px solid #fde047; color: #854d0e; padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px; }
+    .danger-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px; }
     .empty-state { text-align: center; padding: 40px 16px; color: var(--page-text, var(--muted)); }
 
     body[data-theme="winter"], body[data-theme="summer"], body[data-theme="fall"], body[data-theme="christmas"] { --page-text: #0f172a; }
@@ -422,42 +434,32 @@
 </head>
 <body>
 
-  <!-- SEASONAL ANIMATION PARTICLES & CUSTOM DECOR LAYER -->
-  <div id="seasonParticles"></div>
   <div id="customBgLayer"></div>
+<canvas id="liveBgCanvas"></canvas>
+<div id="seasonParticles"></div>
+<div id="eventEdgeDecor"></div>
 
-  <!-- NAVBAR -->
-  <header>
-    <div class="header-top">
+<header>
+  <div class="pill-navbar">
+    <div class="nav-left">
       <div class="brand" onclick="selectCategory('all')">
-        <img src="logo%20(2).png" alt="" class="brand-logo-img" onload="document.getElementById('brandFallbackDot').style.display='none'; document.getElementById('navBrandName').style.display='none'" onerror="this.style.display='none'; console.error('Logo failed:', this.src)" />
+        <img src="logo.png" alt="" class="brand-logo-img" onload="document.getElementById('brandFallbackDot').style.display='none'; document.getElementById('navBrandName').style.display='none'" onerror="this.style.display='none'" />
         <span class="brand-dot" id="brandFallbackDot"></span>
         <span id="navBrandName">P&amp;S</span>
       </div>
-
+    </div>
+    <nav class="main-tabs" id="mainTabsBar"></nav>
+    <div class="nav-right">
       <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Search 3D models, prints, stickers, MC worlds..." oninput="renderMainView()" />
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search..." oninput="renderMainView()" />
       </div>
-
+      <button class="nav-pill-btn" id="langToggleBtn" onclick="toggleLanguage()">🇬🇧 EN</button>
       <div class="nav-actions" id="navActions"></div>
     </div>
-
-    <nav class="main-tabs" id="mainTabsBar">
-      <button class="nav-tab active" data-tab="all" onclick="clickAllProductsTab()">All Products ▾</button>
-      <button class="nav-tab" data-tab="plus" onclick="switchMainTab('plus')">✳ Plus</button>
-      <button class="nav-tab" data-tab="settings" onclick="switchMainTab('settings')">Settings</button>
-    </nav>
-
-    <div class="cat-drawer open" id="catDrawer">
-      <button class="pill active" data-cat="all" onclick="selectCategory('all')">All</button>
-      <button class="pill" data-cat="3d-models" onclick="selectCategory('3d-models')">3D Models</button>
-      <button class="pill" data-cat="3d-prints" onclick="selectCategory('3d-prints')">3D Prints</button>
-      <button class="pill" data-cat="stickers" onclick="selectCategory('stickers')">Stickers</button>
-      <button class="pill" data-cat="2d-prints" onclick="selectCategory('2d-prints')">2D Prints</button>
-      <button class="pill" data-cat="2d-to-3d-ai" onclick="selectCategory('2d-to-3d-ai')">2D to 3D AI</button>
-      <button class="pill" data-cat="custom-prints" onclick="selectCategory('custom-prints')">Custom Prints</button>
-    </div>
-  </header>
+  </div>
+  <div class="cat-drawer open" id="catDrawer"></div>
+</header>
 
   <!-- MAIN CONTENT -->
   <main class="container">
@@ -473,7 +475,7 @@
       </section>
 
       <aside class="update-log-card">
-        <h4>📝 Update Log <span class="badge badge-cat">Latest</span></h4>
+        <h4 id="updateLogHeading">📝 Update Log <span class="badge badge-cat">Latest</span></h4>
         <ul class="update-log-list" id="updateLogList"></ul>
       </aside>
     </div>
@@ -488,6 +490,16 @@
       <h2 id="psMaintTitle" style="margin-bottom:8px;">Store Under Maintenance</h2>
       <p id="psMaintMsg" style="color:#cbd5e1; margin-bottom:18px;"></p>
       <small style="color:#94a3b8;">Admin? Press <code>Alt + K</code> to sign in.</small>
+    </div>
+  </div>
+  <!-- PLUS VERIFICATION LOCK MODAL -->
+  <div id="plusLockModal" class="modal-backdrop">
+    <div class="modal modal-sm" id="plusLockBox">
+      <div class="modal-header" style="background:var(--accent); color:#fff; border-bottom:none;">
+        <h3 id="plusLockTitle">🔒 Verify ✳ Plus Payment</h3>
+        <button id="plusLockCloseBtn" class="close-btn" onclick="dismissPlusLockModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="plusLockBody"></div>
     </div>
   </div>
 
@@ -575,6 +587,85 @@
     const SESSION_USER_KEY = "ps_user_id";
     const SESSION_ADMIN_KEY = "ps_admin_unlocked";
     const USER_THEME_KEY = "ps_user_theme";
+    const USER_LANG_KEY = "ps_lang";
+  const USER_WP_KEY = "ps_custom_bg";
+  const SEEN_WP_VER_KEY = "ps_seen_wp_ver";
+  const THREE_DAYS_MS = 3 * 86400000;
+  let currentLang = localStorage.getItem(USER_LANG_KEY) || "en";
+  let plusLockDismissedThisSession = false;
+  let liveAnimRaf = null, activeLiveMode = "";
+
+  const I18N = {
+    en: {
+      allProducts: "All Products", plus: "✳ Plus", settings: "Settings", beheer: "Admin",
+      searchPh: "Search 3D models, prints...", login: "Login", logout: "Logout", lock: "Lock",
+      welcome: "Welcome to ", latest: "Latest", updateLog: "📝 Update Log",
+      mostBought: "🔥 Most Bought Products & New", allItems: "🛍️ All Products",
+      emptyCat: "No items found.", free: "FREE", left: "left", outOfStock: "Out of stock",
+      soldOut: "Sold Out", downloadFile: "⬇ Download File", reqBuy: "Request to Buy (IRL)",
+      reqFree: "Request Free Item", planNormal: "Normal", planPlus: "✳ PLUS ACTIVE (50% OFF + Free Delivery)",
+      catAll: "All", cat3dModels: "3D Models", cat3dPrints: "3D Prints", catStickers: "Stickers",
+      cat2dPrints: "2D Prints", catAi: "2D to 3D AI", catCustom: "Custom Prints",
+      plusSub: "Better for long-term buyers! Only €7 / month (pay IRL).",
+      reqPlusBtn: "Request ✳ Plus (€7/mo)", alreadyPlusBtn: "✳ Plus Already Active",
+      setThemes: "🎨 Themes & Wallpapers", setPlus: "✳ Plus", setHelp: "❓ Help / Support",
+      setAbout: "ℹ️ About Us", setOrders: "📦 Orders & Delivery", setAccount: "👤 Account",
+      orderTitle: "Request Item (IRL Trade)", qtyLbl: "Quantity", delMethodLbl: "Delivery Method",
+      schoolDrop: "School Drop Place (Free Pickup)", normDelPlus: "Normal Delivery (FREE with ✳ Plus)",
+      normDelPay: "Normal Delivery (+€0.20)", noteLbl: "Message / Note", sendReqBtn: "Send Trade Request"
+    },
+    nl: {
+      allProducts: "Alle Producten", plus: "✳ Plus", settings: "Instellingen", beheer: "Beheer",
+      searchPh: "Zoek 3D modellen, prints...", login: "Inloggen", logout: "Uitloggen", lock: "Slot",
+      welcome: "Welkom bij ", latest: "Nieuwste", updateLog: "📝 Update Log",
+      mostBought: "🔥 Meest Gekocht & Nieuw", allItems: "🛍️ Alle Producten",
+      emptyCat: "Geen producten gevonden.", free: "GRATIS", left: "over", outOfStock: "Uitverkocht",
+      soldOut: "Uitverkocht", downloadFile: "⬇ Download Bestand", reqBuy: "Kopen Aanvragen (IRL)",
+      reqFree: "Gratis Aanvragen", planNormal: "Normaal", planPlus: "✳ PLUS ACTIEF (50% KORTING + Gratis Bezorging)",
+      catAll: "Alles", cat3dModels: "3D Modellen", cat3dPrints: "3D Prints", catStickers: "Stickers",
+      cat2dPrints: "2D Prints", catAi: "2D naar 3D AI", catCustom: "Eigen Prints",
+      plusSub: "Voordeliger voor vaste kopers! Slechts €7 / maand (IRL betalen).",
+      reqPlusBtn: "Vraag ✳ Plus aan (€7/mnd)", alreadyPlusBtn: "✳ Plus Al Actief",
+      setThemes: "🎨 Thema's & Achtergrond", setPlus: "✳ Plus", setHelp: "❓ Hulp / Support",
+      setAbout: "ℹ️ Over Ons", setOrders: "📦 Bestellingen & Bezorging", setAccount: "👤 Account",
+      orderTitle: "Product Aanvragen (IRL)", qtyLbl: "Aantal", delMethodLbl: "Bezorgmethode",
+      schoolDrop: "School Afhaalpunt (Gratis)", normDelPlus: "Normale Bezorging (GRATIS met ✳ Plus)",
+      normDelPay: "Normale Bezorging (+€0,20)", noteLbl: "Bericht / Opmerking", sendReqBtn: "Verstuur Aanvraag"
+    }
+  };
+  function t(k) { return (I18N[currentLang] && I18N[currentLang][k]) || I18N.en[k] || k; }
+  function toggleLanguage() {
+    currentLang = currentLang === "en" ? "nl" : "en";
+    localStorage.setItem(USER_LANG_KEY, currentLang);
+    renderMainView();
+    showToast(currentLang === "nl" ? "Nederlands actief 🇳🇱" : "English active 🇬🇧", "success");
+  }
+
+  const WALLPAPER_PRESETS = [
+    { id: "preset:purple-mesh", name: "💜 Purple Mesh", css: "radial-gradient(at 15% 20%, #a855f7 0%, transparent 50%), linear-gradient(135deg, #2e1065, #4c1d95)", swatch: "linear-gradient(135deg,#7e22ce,#ec4899)" },
+    { id: "preset:cyber-sunset", name: "🌇 Cyber Sunset", css: "linear-gradient(135deg, #1e1b4b, #be123c, #f97316)", swatch: "linear-gradient(135deg,#be123c,#f59e0b)" },
+    { id: "preset:emerald-sky", name: "🌿 Emerald Mist", css: "linear-gradient(135deg, #022c22, #065f46, #0ea5e9)", swatch: "linear-gradient(135deg,#065f46,#0ea5e9)" },
+    { id: "preset:midnight-gold", name: "✨ Midnight Gold", css: "linear-gradient(135deg, #09090b, #18181b, #451a03)", swatch: "linear-gradient(135deg,#18181b,#d97706)" },
+    { id: "preset:pastel-dream", name: "☁️ Pastel Dream", css: "linear-gradient(135deg, #dbeafe, #f3e8ff, #fce7f3)", swatch: "linear-gradient(135deg,#a5b4fc,#f9a8d4)" }
+  ];
+  const LIVE_WALLPAPERS = [
+    { id: "live:aurora", name: "🌌 Live Aurora", swatch: "linear-gradient(135deg,#3b0764,#0ea5e9,#10b981)" },
+    { id: "live:starfield", name: "🌠 Live Stars", swatch: "linear-gradient(135deg,#020617,#1e1b4b)" },
+    { id: "live:neon-grid", name: "🕹️ Live Neon Grid", swatch: "linear-gradient(135deg,#1a0533,#ec4899)" },
+    { id: "live:ocean", name: "🌊 Live Ocean", swatch: "linear-gradient(135deg,#0c4a6e,#38bdf8)" },
+    { id: "live:matrix", name: "💚 Live Cyber Rain", swatch: "linear-gradient(135deg,#052e16,#16a34a)" }
+  ];
+  const EVENT_OPTIONS = [
+    { id: "none", label: "None (Off)", strip: "", particles: [], corners: [] },
+    { id: "christmas", label: "🎄 Christmas (Snow + Santa at Edge)", strip: "repeating-linear-gradient(90deg,#dc2626 0 20px,#16a34a 20px 40px,#facc15 40px 60px)", particles: ["❄", "❅", "✨"], corners: [["edge-br", "🎅🛷"], ["edge-bl", "🎄🎁"], ["edge-tr", "🔔✨"]] },
+    { id: "halloween", label: "🎃 Halloween (Bats + Pumpkins)", strip: "repeating-linear-gradient(90deg,#f97316 0 24px,#1e1b4b 24px 48px)", particles: ["🦇", "👻", "🍂"], corners: [["edge-br", "🎃🕯️"], ["edge-bl", "🕸️🕷️"], ["edge-tr", "🌕🦇"]] },
+    { id: "newyear", label: "🎆 New Year (Fireworks)", strip: "linear-gradient(90deg,#facc15,#ec4899,#38bdf8)", particles: ["✨", "🎉", "🥂"], corners: [["edge-br", "🎆🥂"], ["edge-bl", "🎊✨"], ["edge-tr", "🕛"]] },
+    { id: "valentine", label: "❤️ Valentine (Hearts + Roses)", strip: "linear-gradient(90deg,#ec4899,#f43f5e)", particles: ["💖", "💕", "🌹"], corners: [["edge-br", "💘🌹"], ["edge-bl", "💝✨"], ["edge-tr", "💞"]] },
+    { id: "easter", label: "🐰 Spring / Easter (Bunny + Petals)", strip: "linear-gradient(90deg,#86efac,#fde047,#f9a8d4)", particles: ["🌸", "🦋", "🌼"], corners: [["edge-br", "🐰🥚"], ["edge-bl", "🌷🧺"], ["edge-tr", "🦋"]] },
+    { id: "summer", label: "☀️ Summer (Sun + Palm Edge)", strip: "linear-gradient(90deg,#f59e0b,#38bdf8)", particles: ["☀️", "✨", "🌴"], corners: [["edge-br", "🌴🏄"], ["edge-bl", "🍹🕶️"], ["edge-tr", "☀️"]] },
+    { id: "fall", label: "🍂 Fall (Leaves + Cozy Edge)", strip: "linear-gradient(90deg,#b45309,#ea580c)", particles: ["🍁", "🍂"], corners: [["edge-br", "🦔🍁"], ["edge-bl", "🎃🍂"], ["edge-tr", "🍂"]] }
+  ];
+  function genPlusCode() { return "PS-" + Math.floor(1000 + Math.random() * 9000); }
 
     function makeSvgImg(label, color) {
       const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'>
@@ -592,14 +683,16 @@
       name: "P&S",
       tagline: "3D Models, MC Worlds, 3D/2D Prints, Stickers & 2D-3D AI.",
       defaultTheme: "default",
-      wallpaper: "wallpaper.jpg",
+      wallpaper: "",
+    wallpaperVersion: 1,
+    eventDecor: "none",
       lat: 52.3676,
       lng: 4.9041,
       address: "School Drop Place — Main Entrance",
       updates: [
         "Launched ✳ Plus Membership (50% off + Free Delivery)",
         "Added Stickers & Custom Prints categories",
-        "Added School Drop Places & €1 Normal Delivery"
+        "Added School Drop Places & €0.20 Normal Delivery"
       ]
     };
 
@@ -711,96 +804,133 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // --- THEMES, ANIMATIONS & CUSTOM DECOR ---
-    function getActiveTheme() {
-      return localStorage.getItem(USER_THEME_KEY) || state.site.defaultTheme || "default";
+ function getActiveTheme() { return localStorage.getItem(USER_THEME_KEY) || state.site.defaultTheme || "default"; }
+  function resolveWallpaperCss(val) {
+    if (!val) return "";
+    const p = WALLPAPER_PRESETS.find(w => w.id === val);
+    if (p) return p.css;
+    return (val.startsWith("linear") || val.startsWith("radial")) ? val : `url("${val}")`;
+  }
+  function startLiveCanvas(mode) {
+    const canvas = document.getElementById("liveBgCanvas");
+    if (!canvas) return;
+    if (activeLiveMode === mode && liveAnimRaf) return;
+    if (liveAnimRaf) { cancelAnimationFrame(liveAnimRaf); liveAnimRaf = null; }
+    activeLiveMode = mode;
+    if (!mode || mode === "live:aurora") { canvas.style.display = "none"; return; }
+    canvas.style.display = "block";
+    const ctx = canvas.getContext("2d");
+    let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+    window.onresize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+    let items = [];
+    if (mode === "live:starfield") for (let i = 0; i < 110; i++) items.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*2+0.5, sp: Math.random()*0.7+0.2, a: Math.random() });
+    else if (mode === "live:matrix") items = Array(Math.floor(w / 18)).fill(0).map(() => Math.random() * h);
+    else items = { t: 0, offset: 0 };
+
+    function frame() {
+      if (activeLiveMode !== mode) return;
+      if (mode === "live:starfield") {
+        ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, w, h);
+        items.forEach(s => { s.y += s.sp; if (s.y > h) { s.y = 0; s.x = Math.random()*w; } s.a += 0.03; ctx.fillStyle = `rgba(255,255,255,${0.4+0.5*Math.abs(Math.sin(s.a))})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill(); });
+      } else if (mode === "live:neon-grid") {
+        ctx.fillStyle = "#090218"; ctx.fillRect(0, 0, w, h);
+        const hor = h * 0.45; ctx.fillStyle = "#ec4899"; ctx.beginPath(); ctx.arc(w/2, hor, 85, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = "rgba(236,72,153,0.45)";
+        for (let i = -14; i <= 14; i++) { ctx.beginPath(); ctx.moveTo(w/2+i*25, hor); ctx.lineTo(w/2+i*160, h); ctx.stroke(); }
+        items.offset = (items.offset + 1.2) % 36;
+        for (let y = hor; y < h; y += 26) { const py = y + items.offset * ((y-hor)/h); ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke(); }
+      } else if (mode === "live:ocean") {
+        ctx.fillStyle = "#0c4a6e"; ctx.fillRect(0, 0, w, h); items.t += 0.025;
+        for (let l = 0; l < 4; l++) {
+          ctx.fillStyle = `rgba(56,189,248,${0.14+l*0.07})`; ctx.beginPath(); ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 24) ctx.lineTo(x, h*(0.48+l*0.11)+Math.sin(x*0.008+items.t+l)*22);
+          ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+        }
+      } else if (mode === "live:matrix") {
+        ctx.fillStyle = "rgba(2,12,6,0.16)"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#22c55e"; ctx.font = "15px monospace";
+        for (let i = 0; i < items.length; i++) { ctx.fillText(String.fromCharCode(0x30A0+Math.floor(Math.random()*96)), i*18, items[i]); if (items[i] > h && Math.random() > 0.975) items[i] = 0; items[i] += 16; }
+      }
+      liveAnimRaf = requestAnimationFrame(frame);
+    }
+    liveAnimRaf = requestAnimationFrame(frame);
+  }
+
+  function applyThemeAndParticles() {
+    const theme = getActiveTheme();
+    document.body.setAttribute("data-theme", theme);
+    document.body.classList.toggle("no-anim", localStorage.getItem("ps_anim_off") === "1");
+    document.body.classList.toggle("no-decor", localStorage.getItem("ps_decor_off") === "1");
+
+    const siteVer = String(state.site.wallpaperVersion || 1);
+    if (localStorage.getItem(SEEN_WP_VER_KEY) !== siteVer) {
+      localStorage.setItem(SEEN_WP_VER_KEY, siteVer);
+      localStorage.removeItem(USER_WP_KEY);
+    }
+    const activeBg = localStorage.getItem(USER_WP_KEY) || state.site.wallpaper || "";
+    const bgLayer = document.getElementById("customBgLayer");
+    if (bgLayer) {
+      bgLayer.classList.remove("live-aurora");
+      if (activeBg.startsWith("live:")) {
+        if (activeBg === "live:aurora") { bgLayer.style.display = "block"; bgLayer.style.backgroundImage = ""; bgLayer.classList.add("live-aurora"); startLiveCanvas(""); }
+        else { bgLayer.style.display = "none"; startLiveCanvas(activeBg); }
+      } else {
+        startLiveCanvas("");
+        if (activeBg) { bgLayer.style.display = "block"; bgLayer.style.backgroundImage = resolveWallpaperCss(activeBg); }
+        else bgLayer.style.display = "none";
+      }
     }
 
-    function applyThemeAndParticles() {
-      const theme = getActiveTheme();
-      document.body.setAttribute("data-theme", theme);
+    const evId = state.site.eventDecor || "none";
+    const evObj = EVENT_OPTIONS.find(e => e.id === evId) || EVENT_OPTIONS[0];
+    const edgeEl = document.getElementById("eventEdgeDecor");
+    if (edgeEl && edgeEl.getAttribute("data-ev") !== evId) {
+      edgeEl.setAttribute("data-ev", evId);
+      let eh = evObj.strip ? `<div class="edge-banner-strip" style="background:${evObj.strip};"></div>` : "";
+      evObj.corners.forEach(([cls, ic]) => { eh += `<div class="edge-corner ${cls}">${ic}</div>`; });
+      edgeEl.innerHTML = eh;
+    }
 
-      const animOff = localStorage.getItem("ps_anim_off") === "1";
-      const decorOff = localStorage.getItem("ps_decor_off") === "1";
-      document.body.classList.toggle("no-anim", animOff);
-      document.body.classList.toggle("no-decor", decorOff);
-
-      const customBg = localStorage.getItem("ps_custom_bg") || "";
-   const bgLayer = document.getElementById("customBgLayer");
-   const activeBg = customBg || state.site.wallpaper || "";
-   if (bgLayer) {
-     if (activeBg) {
-       bgLayer.style.display = "block";
-       bgLayer.style.backgroundImage = (activeBg.startsWith("linear") || activeBg.startsWith("radial")) ? activeBg : `url("${activeBg}")`;
-     } else {
-       bgLayer.style.display = "none";
-     }
-   }
-
-      const container = document.getElementById("seasonParticles");
-      const currentThemeRendered = container.getAttribute("data-rendered-theme");
-      if (currentThemeRendered === theme) return;
-      container.setAttribute("data-rendered-theme", theme);
-      container.innerHTML = "";
-
-      let symbols = [];
-      if (theme === "winter") symbols = ["❄", "❅", "❆"];
+    const container = document.getElementById("seasonParticles");
+    const key = `${theme}__${evId}`;
+    if (container.getAttribute("data-rendered-key") === key) return;
+    container.setAttribute("data-rendered-key", key);
+    container.innerHTML = "";
+    let symbols = evObj.particles && evObj.particles.length ? [...evObj.particles] : [];
+    if (!symbols.length) {
+      if (theme === "winter") symbols = ["❄", "❅"];
       if (theme === "christmas") symbols = ["❄", "✨", "🎄"];
       if (theme === "fall") symbols = ["🍂", "🍁"];
       if (theme === "summer") symbols = ["☀️", "✨"];
       if (theme === "neon") symbols = ["⚡", "✦"];
       if (theme === "night") symbols = ["✦", "🌙"];
-
-      if (symbols.length === 0) return;
-
-      const count = (theme === "summer" || theme === "neon" || theme === "night") ? 8 : 16;
-      for (let i = 0; i < count; i++) {
-        const p = document.createElement("div");
-        p.className = "particle";
-        p.textContent = symbols[i % symbols.length];
-        p.style.left = (Math.random() * 98) + "vw";
-        p.style.fontSize = (13 + Math.random() * 14) + "px";
-        p.style.animationDuration = (7 + Math.random() * 8) + "s";
-        p.style.animationDelay = (-Math.random() * 10) + "s";
-        container.appendChild(p);
-      }
     }
-
-    function setUserTheme(themeName) {
-      localStorage.setItem(USER_THEME_KEY, themeName);
-      applyThemeAndParticles();
-      if (activeTab === "settings") renderMainView();
-      showToast("Theme changed to " + themeName.toUpperCase() + "!", "success");
+    for (let i = 0; i < (symbols.length ? 16 : 0); i++) {
+      const p = document.createElement("div");
+      p.className = "particle"; p.textContent = symbols[i % symbols.length];
+      p.style.left = (Math.random() * 98) + "vw"; p.style.fontSize = (14 + Math.random() * 14) + "px";
+      p.style.animationDuration = (7 + Math.random() * 8) + "s"; p.style.animationDelay = (-Math.random() * 10) + "s";
+      container.appendChild(p);
     }
+  }
 
-    function togglePSPref(key, isOff) {
-      if (isOff) localStorage.setItem(key, "1");
-      else localStorage.removeItem(key);
-      applyThemeAndParticles();
-      if (activeTab === "settings") renderMainView();
-    }
-
-    async function setCustomDecorBg(val) {
-      const user = getCurrentUser();
-      if (!user || !user.isPlus) return showToast("✳ Plus membership needed for Custom Decor!", "error");
-      if (!val) localStorage.removeItem("ps_custom_bg");
-      else localStorage.setItem("ps_custom_bg", val);
-      applyThemeAndParticles();
-      if (activeTab === "settings") renderMainView();
-      showToast(val ? "Custom background applied!" : "Custom background removed.", "success");
-    }
-
-    async function uploadCustomDecorBg(e) {
-      const user = getCurrentUser();
-      if (!user || !user.isPlus) return showToast("✳ Plus membership needed!", "error");
-      const file = e.target.files[0];
-      if (!file) return;
-      const dataUrl = await resizeImageFile(file, 900);
-      localStorage.setItem("ps_custom_bg", dataUrl);
-      applyThemeAndParticles();
-      renderMainView();
-      showToast("Custom background uploaded!", "success");
-    }
+  function setUserTheme(themeName) {
+    localStorage.setItem(USER_THEME_KEY, themeName);
+    applyThemeAndParticles();
+    if (activeTab === "settings") renderMainView();
+    showToast("Theme changed!", "success");
+  }
+  function setUserWallpaper(wpId) {
+    if (!wpId) localStorage.removeItem(USER_WP_KEY);
+    else localStorage.setItem(USER_WP_KEY, wpId);
+    applyThemeAndParticles();
+    if (activeTab === "settings") renderMainView();
+    showToast(wpId ? "Wallpaper updated!" : "Using website default wallpaper.", "success");
+  }
+  function togglePSPref(key, isOff) {
+    if (isOff) localStorage.setItem(key, "1"); else localStorage.removeItem(key);
+    applyThemeAndParticles();
+    if (activeTab === "settings") renderMainView();
+  }
 
     // --- DATABASE (FIREBASE + LOCAL FALLBACK) ---
     async function initDatabase() {
@@ -827,6 +957,7 @@
         else saveLocal();
       } catch (e) {}
       renderMainView();
+      checkPlusVerificationLock();
     }
 
     function saveLocal() {
@@ -882,6 +1013,7 @@
       fs.collection("ps_users").onSnapshot(snap => {
         state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderNav();
+        checkPlusVerificationLock();
         if (document.getElementById("adminModal").classList.contains("open") && currentAdminTab === "users") {
           openAdminTab("users");
         }
@@ -957,6 +1089,63 @@
         saveLocal();
       }
     }
+    function checkPlusVerificationLock(forceOpen = false) {
+    const user = getCurrentUser();
+    const modal = document.getElementById("plusLockModal");
+    if (!user || !user.plusPending || user.isPlus) { modal.classList.remove("open"); return; }
+    const remaining = THREE_DAYS_MS - (Date.now() - (user.plusRequestedAt || Date.now()));
+    const isExpired = remaining <= 0;
+    if (!isExpired && plusLockDismissedThisSession && !forceOpen) return;
+
+    const d = Math.floor(remaining / 86400000), h = Math.max(0, Math.floor((remaining % 86400000) / 3600000));
+    document.getElementById("plusLockCloseBtn").style.display = isExpired ? "none" : "flex";
+    document.getElementById("plusLockTitle").textContent = isExpired ? "🔒 ✳ Plus Verification Required" : "⏳ Verify ✳ Plus Payment";
+
+    document.getElementById("plusLockBody").innerHTML = (isExpired
+      ? `<div class="danger-box"><strong>3 days have passed!</strong><br/>Pay €7 IRL and enter your verification code from Admin, or cancel your subscription.</div>`
+      : `<div class="info-box"><strong>${d}d ${h}h</strong> left to pay €7 IRL &amp; verify.<br/><small>You can ignore this for 3 days, after that it locks.</small></div>`
+    ) + `
+      <form onsubmit="verifyPlusCodeSubmit(event)">
+        <div class="form-group"><label>Verification Code (from Admin after paying €7 IRL)</label>
+        <input type="text" id="plusVerifyInput" class="form-control" placeholder="PS-1234" required /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;">✓ Verify &amp; Activate ✳ Plus</button>
+      </form>
+      ${!isExpired ? `<button type="button" class="btn" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="dismissPlusLockModal()">Ignore for now (3-day grace)</button>` : ""}
+      <button type="button" class="btn btn-danger" style="width:100%;justify-content:center;" onclick="cancelPlusSubscription()">✕ Cancel ✳ Plus Subscription</button>
+    `;
+    openModal("plusLockModal");
+  }
+
+  function dismissPlusLockModal() {
+    const user = getCurrentUser();
+    if (user && user.plusPending && !user.isPlus && (Date.now() - (user.plusRequestedAt || Date.now()) >= THREE_DAYS_MS)) return;
+    plusLockDismissedThisSession = true;
+    closeModal("plusLockModal");
+  }
+
+  async function verifyPlusCodeSubmit(e) {
+    e.preventDefault();
+    const user = getCurrentUser(); if (!user) return;
+    const entered = document.getElementById("plusVerifyInput").value.trim().toUpperCase();
+    const expected = String(user.plusCode || "").trim().toUpperCase();
+    if (!expected || entered !== expected) return showToast("Wrong verification code!", "error");
+    user.isPlus = true; user.plusPending = false;
+    await dbSaveUser(user);
+    const ord = state.orders.find(o => o.userId === user.id && o.productId === "plus_membership" && o.status === "pending");
+    if (ord) { ord.status = "accepted"; ord.adminMessage = "Verified IRL code " + expected; ord.userSeen = true; await dbSaveOrder(ord); }
+    closeModal("plusLockModal"); renderMainView();
+    showToast("✳ Plus activated!", "success");
+  }
+
+  async function cancelPlusSubscription() {
+    const user = getCurrentUser(); if (!user) return;
+    user.plusPending = false; user.isPlus = false; user.plusCode = "";
+    await dbSaveUser(user);
+    const ord = state.orders.find(o => o.userId === user.id && o.productId === "plus_membership" && o.status === "pending");
+    if (ord) { ord.status = "rejected"; ord.adminMessage = "Cancelled by user"; ord.userSeen = true; await dbSaveOrder(ord); }
+    closeModal("plusLockModal"); renderMainView();
+    showToast("✳ Plus subscription cancelled.");
+  }
 
     // --- SECRET ADMIN SHORTCUT (Alt + K) ---
     document.addEventListener("keydown", (e) => {
@@ -1042,53 +1231,47 @@
       switchMainTab("settings");
     }
 
-    function renderNav() {
-      applyThemeAndParticles();
-      document.getElementById("navBrandName").textContent = state.site.name;
-      document.getElementById("heroTitle").textContent = "Welcome to " + state.site.name;
-      document.getElementById("heroTagline").textContent = state.site.tagline;
-      document.title = state.site.name + " — 3D & Print Studio";
+ function renderNav() {
+    applyThemeAndParticles();
+    document.getElementById("navBrandName").textContent = state.site.name;
+    document.getElementById("heroTitle").textContent = t("welcome") + state.site.name;
+    document.getElementById("heroTagline").textContent = state.site.tagline;
+    document.title = state.site.name + " — 3D & Print Studio";
+    document.getElementById("searchInput").placeholder = t("searchPh");
+    document.getElementById("langToggleBtn").textContent = currentLang === "nl" ? "🇳🇱 NL" : "🇬🇧 EN";
+    document.getElementById("updateLogHeading").innerHTML = `${t("updateLog")} <span class="badge badge-cat">${t("latest")}</span>`;
 
-      const ul = document.getElementById("updateLogList");
-      if (ul) {
-        const logs = state.site.updates && state.site.updates.length ? state.site.updates : ["Store is online!"];
-        ul.innerHTML = logs.map(u => `<li>${esc(u)}</li>`).join("");
-      }
+    document.getElementById("mainTabsBar").innerHTML = `
+      <button class="nav-tab ${activeTab === 'all' ? 'active' : ''}" onclick="clickAllProductsTab()">🛍️ ${t("allProducts")} ▾</button>
+      <button class="nav-tab ${activeTab === 'plus' ? 'active' : ''}" onclick="switchMainTab('plus')">${t("plus")}</button>
+      <button class="nav-tab ${activeTab === 'settings' ? 'active' : ''}" onclick="switchMainTab('settings')">⚙️ ${t("settings")}</button>
+      ${isAdminUnlocked ? `<button class="nav-tab" onclick="openAdminModal()">👑 ${t("beheer")}</button>` : ""}
+    `;
 
-      const user = getCurrentUser();
-      const nav = document.getElementById("navActions");
-      const heroStatus = document.getElementById("heroStatus");
-      const pendingAdminOrders = state.orders.filter(o => o.status === "pending").length;
+    const drawer = document.getElementById("catDrawer");
+    const cats = [["all",t("catAll")],["3d-models",t("cat3dModels")],["3d-prints",t("cat3dPrints")],["stickers",t("catStickers")],["2d-prints",t("cat2dPrints")],["2d-to-3d-ai",t("catAi")],["custom-prints",t("catCustom")]];
+    drawer.innerHTML = cats.map(([id, lbl]) => `<button class="pill ${selectedCategory === id ? 'active' : ''}" onclick="selectCategory('${id}')">${lbl}</button>`).join("");
+    drawer.classList.toggle("open", activeTab === "all" && catDrawerOpen);
 
-      let html = "";
-      if (!user) {
-        html += `<button class="btn btn-primary btn-sm" onclick="openSettingsSec('account')">Login</button>`;
-        heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">Normal = 3/mo • ✳ Plus = ∞</span>`;
-      } else {
-        const updates = state.orders.filter(o => o.userId === user.id && o.status !== "pending" && !o.userSeen).length;
-        html += `
-          <button class="btn btn-sm" onclick="openSettingsSec('other')">
-            ${user.isPlus ? "✳ " : ""}${esc(user.name)}
-            ${updates > 0 ? `<span class="badge-count">${updates}</span>` : ""}
-          </button>
-          <button class="btn btn-sm" onclick="logout()">Logout</button>
-        `;
-        heroStatus.innerHTML = user.isPlus
-          ? `<span class="badge badge-accepted">✳ PLUS ACTIVE (50% OFF + Free Delivery)</span>`
-          : (user.isBusiness ? `<span class="badge badge-cat">Business: ${esc(user.businessName || user.name)}</span>` : `<span style="font-size:0.85rem;color:var(--muted);">Plan: <strong>Normal</strong></span>`);
-      }
+    const ul = document.getElementById("updateLogList");
+    if (ul) ul.innerHTML = (state.site.updates?.length ? state.site.updates : ["Online!"]).map(u => `<li>${esc(u)}</li>`).join("");
 
-      if (isAdminUnlocked) {
-        html += `
-          <button class="btn btn-dark btn-sm" onclick="openAdminModal()">
-            Beheer
-            ${pendingAdminOrders > 0 ? `<span class="badge-count">${pendingAdminOrders}</span>` : ""}
-          </button>
-          <button class="btn btn-sm" onclick="lockAdmin()">Lock</button>
-        `;
-      }
-      nav.innerHTML = html;
+    const user = getCurrentUser(), nav = document.getElementById("navActions"), heroStatus = document.getElementById("heroStatus");
+    const pendingOrd = state.orders.filter(o => o.status === "pending").length;
+    let html = "";
+    if (!user) {
+      html += `<button class="nav-pill-btn primary" onclick="openSettingsSec('account')">${t("login")}</button>`;
+      heroStatus.innerHTML = `<span style="font-size:0.85rem;color:var(--muted);">✳ Plus = €7/mo • Normal = Free</span>`;
+    } else {
+      const upd = state.orders.filter(o => o.userId === user.id && o.status !== "pending" && !o.userSeen).length;
+      if (user.plusPending && !user.isPlus) html += `<button class="nav-pill-btn accent" onclick="checkPlusVerificationLock(true)">🔒 Verify Plus</button>`;
+      html += `<button class="nav-pill-btn" onclick="openSettingsSec('other')">${user.isPlus ? "✳ " : "👤 "}${esc(user.name)}${upd ? `<span class="badge-count">${upd}</span>` : ""}</button>
+               <button class="nav-pill-btn" onclick="logout()">${t("logout")}</button>`;
+      heroStatus.innerHTML = user.isPlus ? `<span class="badge badge-accepted">${t("planPlus")}</span>` : `<span style="font-size:0.85rem;color:var(--muted);"><strong>${t("planNormal")}</strong></span>`;
     }
+    if (isAdminUnlocked) html += `<button class="nav-pill-btn primary" onclick="openAdminModal()">👑 ${t("beheer")}${pendingOrd ? `<span class="badge-count">${pendingOrd}</span>` : ""}</button><button class="nav-pill-btn" onclick="lockAdmin()">${t("lock")}</button>`;
+    nav.innerHTML = html;
+  }
 
     function renderMainView() {
       renderNav();
@@ -1128,9 +1311,9 @@
       if (selectedCategory === "all" && !query && state.products.length > 0) {
         const top4 = state.products.filter(p => p.featured).slice(0, 4);
         const showFeatured = top4.length ? top4 : state.products.slice(0, 4);
-        html += `<div class="sec-title">🔥 Most Bought Products &amp; New</div>`;
+        html += `<div class="sec-title">${t("mostBought")}</div>`;
         html += `<div class="featured-grid">` + showFeatured.map((p, idx) => renderProductCard(p, idx)).join("") + `</div>`;
-        html += `<div class="sec-title">🛍️ All Products</div>`;
+        html += `<div class="sec-title">${t("allItems")}</div>`;
       }
 
       const filtered = state.products.filter(p => {
@@ -1142,7 +1325,7 @@
       });
 
       if (filtered.length === 0) {
-        html += `<div class="empty-state">No items found in this category yet.</div>`;
+        html += `<div class="empty-state">${t("emptyCat")}</div>`;
       } else {
         html += `<div class="grid">` + filtered.map((p, idx) => renderProductCard(p, idx)).join("") + `</div>`;
       }
@@ -1175,24 +1358,24 @@
             </div>
             <div class="card-meta">
               <span class="price">
-                ${isFree ? "FREE" : (hasPlus ? `<s style="font-size:0.85rem;color:var(--muted);">€${basePrice.toFixed(2)}</s> €${finalPrice.toFixed(2)}` : `€${basePrice.toFixed(2)}`)}
+                ${isFree ? t("free") : (hasPlus ? `<s style="font-size:0.85rem;color:var(--muted);">€${basePrice.toFixed(2)}</s> €${finalPrice.toFixed(2)}` : `€${basePrice.toFixed(2)}`)}
               </span>
               <span class="stock ${p.stock <= 0 ? 'out' : ''}">
-                ${p.stock > 0 ? `${p.stock} left` : 'Out of stock'}
+                ${p.stock > 0 ? `${p.stock} ${t("left")}` : t("outOfStock")}
               </span>
             </div>
             <div style="display:flex; gap:8px; flex-direction:column;">
               ${hasDownload && isFree ? `
-                <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="downloadProduct('${p.id}')">⬇ Download File</button>
+                <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="downloadProduct('${p.id}')">${t("downloadFile")}</button>
               ` : ""}
               ${!isFree ? `
                 <button class="btn btn-primary" style="width:100%; justify-content:center;"
                   ${p.stock <= 0 ? 'disabled' : ''} onclick="startOrder('${p.id}')">
-                  ${p.stock > 0 ? 'Request to Buy (IRL)' : 'Sold Out'}
+                  ${p.stock > 0 ? t("reqBuy") : t("soldOut")}
                 </button>
               ` : ""}
               ${isFree && !hasDownload ? `
-                <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrder('${p.id}')">Request Free Item</button>
+                <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startOrder('${p.id}')">${t("reqFree")}</button>
               ` : ""}
             </div>
           </div>
@@ -1217,79 +1400,53 @@
     }
 
     // --- * PLUS / PREMIUM PAGE ---
-    function getPlusHtml() {
-      const user = getCurrentUser();
-      const isPlus = Boolean(user && user.isPlus);
-      return `
-        <div class="plus-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div>
-              <h2>✳ ${esc(state.site.name)} Plus Membership</h2>
-              <p style="color:var(--muted);">Better for long-term buyers! Only <strong>€12 / month</strong> (pay IRL).</p>
-            </div>
-            ${isPlus ? `<span class="badge badge-accepted" style="font-size:0.9rem;padding:6px 14px;">✓ Your ✳ Plus is ACTIVE</span>` : ""}
-          </div>
-
-          <table class="plus-table">
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th class="plus-col">✳ Plus (€12/mo)</th>
-                <th>Normal (Free)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Orders per month</td><td class="plus-col">∞ Unlimited</td><td>3 products per month (*depends)</td></tr>
-              <tr><td>Product Prices</td><td class="plus-col">1/2 Price (50% OFF)</td><td>Normal price</td></tr>
-              <tr><td>Prints</td><td class="plus-col">Custom Prints included</td><td>Only normal prints on page</td></tr>
-              <tr><td>Free Product</td><td class="plus-col">1 Free product / month</td><td>0 free products</td></tr>
-              <tr><td>Delivery Fee</td><td class="plus-col">Free Delivery (€0)</td><td>€1 per normal delivery</td></tr>
-              <tr><td>AI &amp; Support Chat</td><td class="plus-col">∞ Unlimited Chat</td><td>Limited chat</td></tr>
-              <tr><td>Themes &amp; Decor</td><td class="plus-col">Custom Decor &amp; Backgrounds</td><td>Standard themes only</td></tr>
-            </tbody>
-          </table>
-
-          <button class="btn btn-primary" onclick="requestPlusMembership()" ${isPlus ? "disabled" : ""}>
-            ${isPlus ? "✳ Plus Already Active" : "Request ✳ Plus (€12/mo)"}
-          </button>
+     function getPlusHtml() {
+    const user = getCurrentUser();
+    const isPlus = Boolean(user && user.isPlus);
+    const isPending = Boolean(user && user.plusPending && !user.isPlus);
+    return `
+      <div class="plus-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div><h2>✳ ${esc(state.site.name)} Plus Membership</h2><p style="color:var(--muted);">${t("plusSub")}</p></div>
+          ${isPlus ? `<span class="badge badge-accepted" style="font-size:0.9rem;padding:6px 14px;">✓ ✳ Plus ACTIVE</span>` : ""}
         </div>
-      `;
-    }
+        <table class="plus-table">
+          <thead><tr><th>Feature</th><th class="plus-col">✳ Plus (€7/mo)</th><th>Normal (Free)</th></tr></thead>
+          <tbody>
+            <tr><td>Product Prices</td><td class="plus-col">1/2 Price (50% OFF)</td><td>Normal price</td></tr>
+            <tr><td>Prints</td><td class="plus-col">Custom Prints included</td><td>Only normal prints on page</td></tr>
+            <tr><td>Free Product</td><td class="plus-col">1 Free product / month</td><td>0 free products</td></tr>
+            <tr><td>Delivery Fee</td><td class="plus-col">Free Delivery (€0)</td><td>€0.20 per normal delivery</td></tr>
+            <tr><td>AI &amp; Support Chat</td><td class="plus-col">∞ Unlimited Chat</td><td>Limited chat</td></tr>
+            <tr><td>Themes &amp; Decor</td><td class="plus-col">5 Wallpapers &amp; Decor</td><td>Standard themes only</td></tr>
+          </tbody>
+        </table>
+        ${isPending
+          ? `<button class="btn btn-primary" onclick="checkPlusVerificationLock(true)">🔒 Enter Plus Verification Code</button>`
+          : `<button class="btn btn-primary" onclick="requestPlusMembership()" ${isPlus ? "disabled" : ""}>${isPlus ? t("alreadyPlusBtn") : t("reqPlusBtn")}</button>`}
+      </div>
+    `;
+  }
 
-    async function requestPlusMembership() {
-      const user = getCurrentUser();
-      if (!user) {
-        showToast("Please create an account or login first!");
-        openSettingsSec("account");
-        return;
-      }
-      const order = {
-        id: "ord_" + Date.now(),
-        productId: "plus_membership",
-        productName: "✳ Plus Membership (€12/mo)",
-        price: 12,
-        qty: 1,
-        delivery: "School Drop Place",
-        deliveryFee: 0,
-        userId: user.id,
-        buyerName: user.name,
-        buyerEmail: user.email,
-        buyerContact: user.contact,
-        buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
-        buyerNote: "Requesting * Plus Membership activation",
-        status: "pending",
-        adminMessage: "",
-        pickupAddress: "",
-        pickupLat: state.site.lat,
-        pickupLng: state.site.lng,
-        userSeen: false,
-        createdAt: new Date().toLocaleString(),
-        createdAtTs: Date.now()
-      };
-      await dbSaveOrder(order);
-      showToast("✳ Plus request sent! Admin will activate it after confirmation.", "success");
-    }
-
+  async function requestPlusMembership() {
+    const user = getCurrentUser();
+    if (!user) { showToast("Please login first!"); openSettingsSec("account"); return; }
+    if (user.isPlus) return;
+    const code = genPlusCode();
+    user.plusPending = true; user.plusRequestedAt = Date.now(); user.plusCode = code;
+    await dbSaveUser(user);
+    await dbSaveOrder({
+      id: "ord_" + Date.now(), productId: "plus_membership", productName: "✳ Plus Membership (€7/mo)",
+      price: 7, qty: 1, delivery: "School Drop Place", deliveryFee: 0, userId: user.id,
+      buyerName: user.name, buyerEmail: user.email, buyerContact: user.contact,
+      buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
+      buyerNote: "Requesting ✳ Plus (€7/mo) — Code: " + code, plusCode: code,
+      status: "pending", adminMessage: "", pickupAddress: "", pickupLat: state.site.lat, pickupLng: state.site.lng,
+      userSeen: false, createdAt: new Date().toLocaleString(), createdAtTs: Date.now()
+    });
+    plusLockDismissedThisSession = false; renderMainView(); checkPlusVerificationLock(true);
+    showToast("✳ Plus requested! Pay €7 IRL within 3 days to verify.", "success");
+  }
     // --- 2D TO 3D AI STUDIO ---
     function render2Dto3DAIStudioHTML() {
       const user = getCurrentUser();
@@ -1430,58 +1587,45 @@
       const decorOff = localStorage.getItem("ps_decor_off") === "1";
 
       const navBtns = [
-        ["themes", "🎨 Themes / Decor"],
-        ["plus", "✳ Plus"],
-        ["help", "❓ Help / Support"],
-        ["about", "ℹ️ About Us"],
-        ["other", "📦 Orders & Delivery"],
-        ["account", "👤 Account"]
-      ];
+     ["themes", t("setThemes")],
+     ["plus", t("setPlus")],
+     ["help", t("setHelp")],
+     ["about", t("setAbout")],
+     ["other", t("setOrders")],
+     ["account", t("setAccount")]
+   ];
 
       let secHtml = "";
 
-      if (activeSettingsSec === "themes") {
-        const isPlus = Boolean(user && user.isPlus);
-        secHtml = `
-          <div class="panel-card">
-            <h3>Themes &amp; Customization</h3>
-            <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">Choose your color style &amp; seasonal theme:</p>
-            <div class="theme-grid">
-              <div class="theme-card ${activeTheme === 'default' ? 'active' : ''}" onclick="setUserTheme('default')"><div class="theme-swatch" style="background:linear-gradient(135deg,#7e22ce,#3b0764);"></div><strong>💜 Purple</strong></div>
-              <div class="theme-card ${activeTheme === 'light' ? 'active' : ''}" onclick="setUserTheme('light')"><div class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#2563eb);"></div><strong>Light</strong></div>
-              <div class="theme-card ${activeTheme === 'dark' ? 'active' : ''}" onclick="setUserTheme('dark')"><div class="theme-swatch" style="background:linear-gradient(135deg,#0b1120,#334155);"></div><strong>Dark</strong></div>
-              <div class="theme-card ${activeTheme === 'neon' ? 'active' : ''}" onclick="setUserTheme('neon')"><div class="theme-swatch" style="background:linear-gradient(135deg,#130826,#ec4899);"></div><strong>⚡ Neon</strong></div>
-              <div class="theme-card ${activeTheme === 'night' ? 'active' : ''}" onclick="setUserTheme('night')"><div class="theme-swatch" style="background:linear-gradient(135deg,#030712,#818cf8);"></div><strong>🌙 Night</strong></div>
-              <div class="theme-card ${activeTheme === 'winter' ? 'active' : ''}" onclick="setUserTheme('winter')"><div class="theme-swatch" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></div><strong>❄ Winter</strong></div>
-              <div class="theme-card ${activeTheme === 'summer' ? 'active' : ''}" onclick="setUserTheme('summer')"><div class="theme-swatch" style="background:linear-gradient(135deg,#fef3c7,#ea580c);"></div><strong>☀ Summer</strong></div>
-              <div class="theme-card ${activeTheme === 'fall' ? 'active' : ''}" onclick="setUserTheme('fall')"><div class="theme-swatch" style="background:linear-gradient(135deg,#ffedd5,#b45309);"></div><strong>🍂 Fall</strong></div>
-              <div class="theme-card ${activeTheme === 'christmas' ? 'active' : ''}" onclick="setUserTheme('christmas')"><div class="theme-swatch" style="background:linear-gradient(135deg,#dc2626,#16a34a);"></div><strong>🎄 Christmas</strong></div>
-            </div>
-
-            <div style="margin-top:20px; display:flex; gap:20px; flex-wrap:wrap;">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
-                <input type="checkbox" ${!animOff ? "checked" : ""} onchange="togglePSPref('ps_anim_off', !this.checked)" />
-                Animations ON
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
-                <input type="checkbox" ${!decorOff ? "checked" : ""} onchange="togglePSPref('ps_decor_off', !this.checked)" />
-                Decor Particles ON
-              </label>
-            </div>
-
-            <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-            <h4>Custom Decor &amp; Background ${!isPlus ? '<span class="badge badge-pending">✳ Plus Needed</span>' : '<span class="badge badge-accepted">Unlocked</span>'}</h4>
-            <p style="font-size:0.84rem;color:var(--muted);margin:4px 0 10px;">Choose a custom background or upload your own photo:</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-              <button class="btn btn-sm" onclick="setCustomDecorBg('linear-gradient(135deg,#1e3a8a,#9333ea)')">Blue-Purple</button>
-              <button class="btn btn-sm" onclick="setCustomDecorBg('linear-gradient(135deg,#065f46,#0ea5e9)')">Emerald Sky</button>
-              <button class="btn btn-sm" onclick="setCustomDecorBg('linear-gradient(135deg,#be123c,#f59e0b)')">Sunset Fire</button>
-              <button class="btn btn-sm btn-danger" onclick="setCustomDecorBg('')">Remove</button>
-            </div>
-            <input type="file" accept="image/*" class="form-control" onchange="uploadCustomDecorBg(event)" ${!isPlus ? "disabled" : ""} />
-          </div>
-        `;
-      }
+     if (activeSettingsSec === "themes") {
+     const userWp = localStorage.getItem(USER_WP_KEY) || "";
+     secHtml = `
+       <div class="panel-card">
+         <h3>${t("setThemes")}</h3>
+         <div class="theme-grid">
+           <div class="theme-card ${activeTheme === 'default' ? 'active' : ''}" onclick="setUserTheme('default')"><div class="theme-swatch" style="background:linear-gradient(135deg,#7e22ce,#3b0764);"></div><strong>💜 Purple</strong></div>
+           <div class="theme-card ${activeTheme === 'light' ? 'active' : ''}" onclick="setUserTheme('light')"><div class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#2563eb);"></div><strong>Light</strong></div>
+           <div class="theme-card ${activeTheme === 'dark' ? 'active' : ''}" onclick="setUserTheme('dark')"><div class="theme-swatch" style="background:linear-gradient(135deg,#0b1120,#334155);"></div><strong>Dark</strong></div>
+           <div class="theme-card ${activeTheme === 'neon' ? 'active' : ''}" onclick="setUserTheme('neon')"><div class="theme-swatch" style="background:linear-gradient(135deg,#130826,#ec4899);"></div><strong>⚡ Neon</strong></div>
+           <div class="theme-card ${activeTheme === 'night' ? 'active' : ''}" onclick="setUserTheme('night')"><div class="theme-swatch" style="background:linear-gradient(135deg,#030712,#818cf8);"></div><strong>🌙 Night</strong></div>
+           <div class="theme-card ${activeTheme === 'winter' ? 'active' : ''}" onclick="setUserTheme('winter')"><div class="theme-swatch" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></div><strong>❄ Winter</strong></div>
+           <div class="theme-card ${activeTheme === 'summer' ? 'active' : ''}" onclick="setUserTheme('summer')"><div class="theme-swatch" style="background:linear-gradient(135deg,#fef3c7,#ea580c);"></div><strong>☀ Summer</strong></div>
+           <div class="theme-card ${activeTheme === 'fall' ? 'active' : ''}" onclick="setUserTheme('fall')"><div class="theme-swatch" style="background:linear-gradient(135deg,#ffedd5,#b45309);"></div><strong>🍂 Fall</strong></div>
+           <div class="theme-card ${activeTheme === 'christmas' ? 'active' : ''}" onclick="setUserTheme('christmas')"><div class="theme-swatch" style="background:linear-gradient(135deg,#dc2626,#16a34a);"></div><strong>🎄 Christmas</strong></div>
+         </div>
+         <div style="margin-top:18px; display:flex; gap:20px; flex-wrap:wrap;">
+           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;"><input type="checkbox" ${!animOff ? "checked" : ""} onchange="togglePSPref('ps_anim_off', !this.checked)" /> Animations ON</label>
+           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;"><input type="checkbox" ${!decorOff ? "checked" : ""} onchange="togglePSPref('ps_decor_off', !this.checked)" /> Event Decor ON</label>
+         </div>
+         <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+         <h4>5 Wallpaper Choices</h4>
+         <div class="theme-grid">
+           <div class="theme-card ${userWp === '' ? 'active' : ''}" onclick="setUserWallpaper('')"><div class="theme-swatch" style="background:linear-gradient(135deg,#334155,#64748b);"></div><strong>🌐 Site Default</strong></div>
+           ${WALLPAPER_PRESETS.map(w => `<div class="theme-card ${userWp === w.id ? 'active' : ''}" onclick="setUserWallpaper('${w.id}')"><div class="theme-swatch" style="background:${w.swatch};"></div><strong>${w.name}</strong></div>`).join("")}
+         </div>
+       </div>
+     `;
+   }
 
       if (activeSettingsSec === "plus") {
         secHtml = getPlusHtml();
@@ -1539,7 +1683,7 @@
           secHtml = `
             <div class="panel-card">
               <h3 style="margin-bottom:10px;">Delivery &amp; My Orders</h3>
-              <div class="info-box"><strong>Delivery Options:</strong> Beginning: <b>School Drop Places</b> (Free pickup) • Normal Delivery: <b>€1 per delivery</b> (Free for ✳ Plus!).</div>
+              <div class="info-box"><strong>Delivery Options:</strong> Beginning: <b>School Drop Places</b> (Free pickup) • Normal Delivery: <b>€0.20 per delivery</b> (Free for ✳ Plus!).</div>
               ${myOrders.length === 0 ? `<div class="empty-state">No orders yet.</div>` : myOrders.map(o => `
                 <div class="list-item">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -1698,78 +1842,52 @@
 
     // --- PLACE ORDER WITH DELIVERY & PLUS PRICING ---
     function startOrder(productId) {
-      const user = getCurrentUser();
-      if (!user) { showToast("Please login first!"); openSettingsSec("account"); return; }
-      const p = state.products.find(x => x.id === productId);
-      if (!p || p.stock <= 0) return;
-
-      const hasPlus = Boolean(user.isPlus);
-      const unitPrice = hasPlus ? (Number(p.price) * 0.5) : Number(p.price);
-
-      document.getElementById("orderModalBody").innerHTML = `
-        <div class="info-box">
-          ${hasPlus ? "✳ <strong>Plus Discount Applied:</strong> 50% OFF + Free Delivery!" : "Normal Plan: Max 3 orders/month • Normal Delivery costs €1 (School Drop is Free)."}
+    const user = getCurrentUser();
+    if (!user) { showToast("Please login first!"); openSettingsSec("account"); return; }
+    const p = state.products.find(x => x.id === productId);
+    if (!p || p.stock <= 0) return;
+    const hasPlus = Boolean(user.isPlus);
+    const unitPrice = hasPlus ? (Number(p.price) * 0.5) : Number(p.price);
+    document.getElementById("orderModalTitle").textContent = t("orderTitle");
+    document.getElementById("orderModalBody").innerHTML = `
+      <div class="info-box">${hasPlus ? "✳ <strong>Plus:</strong> 50% OFF + Free Delivery!" : "School Drop is Free • Normal Delivery costs €0.20."}</div>
+      <div style="margin-bottom:14px;"><strong>${esc(p.name)}</strong> — ${unitPrice === 0 ? t("free") : "€" + unitPrice.toFixed(2)}</div>
+      <form onsubmit="submitOrder(event, '${p.id}')">
+        <div class="form-group"><label>${t("qtyLbl")}</label><input type="number" id="orderQty" class="form-control" value="1" min="1" max="${p.stock}" required /></div>
+        <div class="form-group"><label>${t("delMethodLbl")}</label>
+          <select id="orderDelivery" class="form-control">
+            <option value="School Drop Place (Free)">${t("schoolDrop")}</option>
+            <option value="Normal Delivery">${hasPlus ? t("normDelPlus") : t("normDelPay")}</option>
+          </select>
         </div>
-        <div style="margin-bottom:14px;">
-          <strong>${esc(p.name)}</strong> — ${unitPrice === 0 ? "FREE" : "€" + unitPrice.toFixed(2)} (${p.stock} available)
-        </div>
-        <form onsubmit="submitOrder(event, '${p.id}')">
-          <div class="form-group">
-            <label>Quantity</label>
-            <input type="number" id="orderQty" class="form-control" value="1" min="1" max="${p.stock}" required />
-          </div>
-          <div class="form-group">
-            <label>Delivery Method</label>
-            <select id="orderDelivery" class="form-control">
-              <option value="School Drop Place (Free)">School Drop Place (Free Pickup)</option>
-              <option value="Normal Delivery">${hasPlus ? "Normal Delivery (FREE with ✳ Plus)" : "Normal Delivery (+€1.00)"}</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Message / Drop Location Note</label>
-            <textarea id="orderNote" class="form-control" rows="3" placeholder="e.g. Color, custom details, or preferred pickup time..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Trade Request</button>
-        </form>
-      `;
-      openModal("orderModal");
-    }
+        <div class="form-group"><label>${t("noteLbl")}</label><textarea id="orderNote" class="form-control" rows="3"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">${t("sendReqBtn")}</button>
+      </form>
+    `;
+    openModal("orderModal");
+  }
 
-    async function submitOrder(e, productId) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      const p = state.products.find(x => x.id === productId);
-      const qty = parseInt(document.getElementById("orderQty").value, 10);
-      const delivery = document.getElementById("orderDelivery").value;
-      const note = document.getElementById("orderNote").value.trim();
-
-      if (!p || qty < 1 || qty > p.stock) return showToast("Invalid quantity.", "error");
-
-      if (!user.isPlus) {
-        const recentCount = state.orders.filter(o => o.userId === user.id && (Date.now() - (o.createdAtTs || 0) < 30 * 86400000)).length;
-        if (recentCount >= 3) return showToast("Normal plan limit (3/month) reached! Get ✳ Plus for ∞ orders.", "error");
-      }
-
-      const unitPrice = user.isPlus ? (Number(p.price) * 0.5) : Number(p.price);
-      const deliveryFee = (delivery === "Normal Delivery" && !user.isPlus) ? 1 : 0;
-
-      const order = {
-        id: "ord_" + Date.now(),
-        productId: p.id, productName: p.name, price: unitPrice, qty,
-        delivery, deliveryFee, creator: p.creator || "Owner",
-        userId: user.id, buyerName: user.name, buyerEmail: user.email,
-        buyerContact: user.contact,
-        buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
-        buyerNote: note, status: "pending", adminMessage: "", pickupAddress: "",
-        pickupLat: state.site.lat, pickupLng: state.site.lng, userSeen: false,
-        createdAt: new Date().toLocaleString(), createdAtTs: Date.now()
-      };
-
-      await dbSaveOrder(order);
-      closeModal("orderModal");
-      renderNav();
-      showToast("Request sent! Track it in Settings > Orders & Delivery.", "success");
-    }
+  async function submitOrder(e, productId) {
+    e.preventDefault();
+    const user = getCurrentUser(), p = state.products.find(x => x.id === productId);
+    const qty = parseInt(document.getElementById("orderQty").value, 10);
+    const delivery = document.getElementById("orderDelivery").value;
+    const note = document.getElementById("orderNote").value.trim();
+    if (!p || qty < 1 || qty > p.stock) return showToast("Invalid quantity.", "error");
+    const unitPrice = user.isPlus ? (Number(p.price) * 0.5) : Number(p.price);
+    const deliveryFee = (delivery === "Normal Delivery" && !user.isPlus) ? 0.20 : 0;
+    await dbSaveOrder({
+      id: "ord_" + Date.now(), productId: p.id, productName: p.name, price: unitPrice, qty,
+      delivery, deliveryFee, creator: p.creator || "Owner", userId: user.id, buyerName: user.name,
+      buyerEmail: user.email, buyerContact: user.contact,
+      buyerBusiness: user.isBusiness ? (user.businessName || "Business") : "Personal",
+      buyerNote: note, status: "pending", adminMessage: "", pickupAddress: "",
+      pickupLat: state.site.lat, pickupLng: state.site.lng, userSeen: false,
+      createdAt: new Date().toLocaleString(), createdAtTs: Date.now()
+    });
+    closeModal("orderModal"); renderNav();
+    showToast("Request sent! Track it in Settings > Orders.", "success");
+  }
 
     // --- ADMIN PANEL (BEHEER) ---
     let trashProducts = [];
@@ -1829,6 +1947,7 @@
     const ADMIN_META = {
       orders:   ["Orders & Money Division", "Review requests and track 90/10 profit splits"],
       products: ["Manage Products", "Add, edit, upload images from your laptop, or mark Featured"],
+      wallpapers: ["Global Wallpapers, Live & Events", "Applies to the WHOLE website for every visitor"],
       trash:    ["Trash / Undo", "Restore products you accidentally deleted"],
       users:    ["Users & ✳ Plus", "Grant or remove ✳ Plus membership on user accounts"],
       support:  ["Customer Service Inbox", "Messages sent from Settings > Help"],
@@ -1886,6 +2005,7 @@
               <strong>Contact:</strong> ${esc(o.buyerContact)} | <strong>Email:</strong> ${esc(o.buyerEmail)}<br/>
               ${o.buyerNote ? `<strong>Note:</strong> "${esc(o.buyerNote)}"` : ""}
             </div>
+            ${o.productId === "plus_membership" && o.plusCode ? `<div class="warn-box" style="margin-top:8px;">🔑 <strong>IRL Verification Code:</strong> <code style="font-size:1rem;font-weight:900;">${esc(o.plusCode)}</code></div>` : ""}
             ${o.customImage ? `<div style="margin-top:8px;"><img src="${esc(o.customImage)}" style="max-width:140px; border-radius:8px; border:1px solid var(--border);" /></div>` : ""}
             ${o.status === "pending" ? `
               <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
@@ -1906,6 +2026,38 @@
           </div>
         `).join("");
       }
+      if (tab === "wallpapers") {
+     const curWp = state.site.wallpaper || "", curEv = state.site.eventDecor || "none";
+     box.innerHTML = syncWarn + `
+       <div class="info-box"><strong>Global Control:</strong> Any wallpaper or event you pick here shows for the <strong>WHOLE website</strong> and every visitor!</div>
+       <div class="list-item" style="background:#fff;">
+         <h4 style="margin-bottom:8px;">✨ Live Animated Wallpapers</h4>
+         <div class="theme-grid">
+           ${LIVE_WALLPAPERS.map(w => `<div class="theme-card ${curWp === w.id ? 'active' : ''}" onclick="adminSetGlobalWallpaper('${w.id}')"><div class="theme-swatch" style="background:${w.swatch};"></div><strong style="font-size:0.82rem;">${w.name}</strong></div>`).join("")}
+         </div>
+       </div>
+       <div class="list-item" style="background:#fff;">
+         <h4 style="margin-bottom:8px;">🖼️ Static Wallpapers</h4>
+         <div class="theme-grid">
+           <div class="theme-card ${curWp === '' ? 'active' : ''}" onclick="adminSetGlobalWallpaper('')"><div class="theme-swatch" style="background:linear-gradient(135deg,#4c1d95,#7e22ce);"></div><strong style="font-size:0.82rem;">Theme Default</strong></div>
+           ${WALLPAPER_PRESETS.map(w => `<div class="theme-card ${curWp === w.id ? 'active' : ''}" onclick="adminSetGlobalWallpaper('${w.id}')"><div class="theme-swatch" style="background:${w.swatch};"></div><strong style="font-size:0.82rem;">${w.name}</strong></div>`).join("")}
+         </div>
+         <form onsubmit="adminSetCustomGlobalWallpaper(event)" style="margin-top:12px;">
+           <div class="row">
+             <div class="form-group"><label>Image URL / Filename</label><input type="text" id="adminGlobalWpUrl" class="form-control" value="${esc(curWp.startsWith('preset:') || curWp.startsWith('live:') ? '' : curWp)}" placeholder="wallpaper.jpg or https://..." /></div>
+             <div class="form-group"><label>OR Upload Wallpaper</label><input type="file" class="form-control" accept="image/*" onchange="adminUploadGlobalWallpaper(event)" /></div>
+           </div>
+           <button type="submit" class="btn btn-primary btn-sm">Apply to Whole Site</button>
+         </form>
+       </div>
+       <div class="list-item" style="background:#fff;">
+         <h4 style="margin-bottom:8px;">🎉 Event Edge Decor (Snow + Santa, Pumpkins &amp; More)</h4>
+         <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px;">
+           ${EVENT_OPTIONS.map(ev => `<button type="button" class="btn ${curEv === ev.id ? 'btn-primary' : ''}" style="justify-content:flex-start;" onclick="adminSetGlobalEvent('${ev.id}')">${ev.label}</button>`).join("")}
+         </div>
+       </div>
+     `;
+   }
 
       if (tab === "products") {
         editingProductId = null;
@@ -1999,20 +2151,20 @@
       }
 
       if (tab === "users") {
-        box.innerHTML = syncWarn + (state.users.length === 0
-          ? `<div class="empty-state">No registered users yet.</div>`
-          : state.users.map(u => `
-            <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-              <div>
-                <strong>${u.isPlus ? "✳ " : ""}${esc(u.name)}</strong> (${esc(u.email)})<br/>
-                <span style="font-size:0.8rem;color:var(--muted);">Contact: ${esc(u.contact)} • Plan: ${u.isPlus ? "✳ PLUS" : "Normal"}</span>
-              </div>
-              <button class="btn btn-sm ${u.isPlus ? 'btn-danger' : 'btn-primary'}" onclick="toggleUserPlus('${u.id}')">
-                ${u.isPlus ? "Remove ✳ Plus" : "Grant ✳ Plus"}
-              </button>
-            </div>
-          `).join(""));
-      }
+     box.innerHTML = syncWarn + (state.users.length === 0 ? `<div class="empty-state">No users yet.</div>` : state.users.map(u => `
+       <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+         <div>
+           <strong>${u.isPlus ? "✳ " : ""}${esc(u.name)}</strong> (${esc(u.email)})<br/>
+           <span style="font-size:0.8rem;color:var(--muted);">Plan: ${u.isPlus ? "✳ PLUS" : (u.plusPending ? "Pending Plus" : "Normal")} ${u.plusCode ? `• Code: <code><strong>${esc(u.plusCode)}</strong></code>` : ""}</span>
+         </div>
+         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+           <button class="btn btn-sm" onclick="regenUserPlusCode('${u.id}')">🔑 New Code</button>
+           ${u.plusPending && !u.isPlus ? `<button class="btn btn-sm" onclick="expireUserPlusLock('${u.id}')">⏱️ Test 3d Lock</button>` : ""}
+           <button class="btn btn-sm ${u.isPlus ? 'btn-danger' : 'btn-primary'}" onclick="toggleUserPlus('${u.id}')">${u.isPlus ? "Remove ✳ Plus" : "Grant ✳ Plus"}</button>
+         </div>
+       </div>
+     `).join(""));
+   }
 
       if (tab === "support") {
         box.innerHTML = syncWarn + (state.support.length === 0
@@ -2131,6 +2283,29 @@
         `;
       }
     }
+    async function adminSetGlobalWallpaper(wpVal) {
+   localStorage.removeItem(USER_WP_KEY);
+   await dbSaveSite({ ...state.site, wallpaper: wpVal, wallpaperVersion: Date.now() });
+   renderMainView(); openAdminTab("wallpapers");
+   showToast("Wallpaper applied to WHOLE website!", "success");
+ }
+ async function adminSetCustomGlobalWallpaper(e) { e.preventDefault(); await adminSetGlobalWallpaper(document.getElementById("adminGlobalWpUrl").value.trim()); }
+ async function adminUploadGlobalWallpaper(e) { const f = e.target.files[0]; if (f) await adminSetGlobalWallpaper(await resizeImageFile(f, 1000)); }
+ async function adminSetGlobalEvent(evId) {
+   await dbSaveSite({ ...state.site, eventDecor: evId });
+   renderMainView(); openAdminTab("wallpapers");
+   showToast("Event decor updated for WHOLE website!", "success");
+ }
+ async function regenUserPlusCode(userId) {
+   const u = state.users.find(x => x.id === userId); if (!u) return;
+   u.plusCode = genPlusCode(); if (!u.isPlus) { u.plusPending = true; if (!u.plusRequestedAt) u.plusRequestedAt = Date.now(); }
+   await dbSaveUser(u); openAdminTab("users"); showToast("Code: " + u.plusCode, "success");
+ }
+ async function expireUserPlusLock(userId) {
+   const u = state.users.find(x => x.id === userId); if (!u) return;
+   u.plusRequestedAt = Date.now() - (THREE_DAYS_MS + 60000);
+   await dbSaveUser(u); renderMainView(); checkPlusVerificationLock(true);
+ }
 
     async function toggleUserPlus(userId) {
       const u = state.users.find(x => x.id === userId);
@@ -2430,6 +2605,10 @@
       if (p) {
         p.stock -= o.qty;
         await dbSaveProduct(p);
+        if (o.productId === "plus_membership") {
+      const u = state.users.find(x => x.id === o.userId);
+      if (u) { u.isPlus = true; u.plusPending = false; await dbSaveUser(u); }
+    }
       }
       o.status = "accepted";
       o.adminMessage = document.getElementById("msg_" + orderId).value.trim();
@@ -2448,6 +2627,10 @@
       const o = state.orders.find(x => x.id === orderId);
       const reason = prompt("Reason for declining (optional):", "Sorry, currently unavailable.");
       if (reason === null) return;
+      if (o.productId === "plus_membership") {
+      const u = state.users.find(x => x.id === o.userId);
+      if (u) { u.plusPending = false; u.isPlus = false; await dbSaveUser(u); }
+    }
       o.status = "rejected";
       o.adminMessage = reason;
       o.userSeen = false;
