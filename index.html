@@ -81,7 +81,7 @@
     }
 
     body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation: none !important; transition: none !important; }
-    body.no-decor #seasonParticles, body.no-decor #customBgLayer { display: none !important; }
+    body.no-decor #seasonParticles { display: none !important; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -125,9 +125,9 @@
     #seasonParticles { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
     .particle { position: fixed; top: -10vh; user-select: none; pointer-events: none; animation: fallDown linear infinite; }
     #customBgLayer {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-size: cover; background-position: center; opacity: 0.22; display: none;
-    }
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0.85; display: none;
+}
 
     /* Navbar */
     header {
@@ -432,7 +432,7 @@
   <header>
     <div class="header-top">
       <div class="brand" onclick="selectCategory('all')">
-        <img src="logo.png" alt="PS." class="brand-logo-img" onload="stripLogoBg(this)" onerror="this.style.display='none'" />
+        <img src="logo.png" alt="PS." class="brand-logo-img" onload="document.getElementById('brandFallbackDot').style.display='none'" onerror="console.error('Logo failed:', this.src)" />
         <span class="brand-dot" id="brandFallbackDot"></span>
         <span id="navBrandName">P&amp;S</span>
       </div>
@@ -594,6 +594,7 @@
       name: "P&S",
       tagline: "3D Models, MC Worlds, 3D/2D Prints, Stickers & 2D-3D AI.",
       defaultTheme: "default",
+      wallpaper: "wallpaper.jpg",
       lat: 52.3676,
       lng: 4.9041,
       address: "School Drop Place — Main Entrance",
@@ -727,16 +728,16 @@
       document.body.classList.toggle("no-decor", decorOff);
 
       const customBg = localStorage.getItem("ps_custom_bg") || "";
-      const bgLayer = document.getElementById("customBgLayer");
-      const user = getCurrentUser();
-      if (bgLayer) {
-        if (customBg && user && user.isPlus) {
-          bgLayer.style.display = "block";
-          bgLayer.style.backgroundImage = (customBg.startsWith("linear") || customBg.startsWith("radial")) ? customBg : `url("${customBg}")`;
-        } else {
-          bgLayer.style.display = "none";
-        }
-      }
+   const bgLayer = document.getElementById("customBgLayer");
+   const activeBg = customBg || state.site.wallpaper || "";
+   if (bgLayer) {
+     if (activeBg) {
+       bgLayer.style.display = "block";
+       bgLayer.style.backgroundImage = (activeBg.startsWith("linear") || activeBg.startsWith("radial")) ? activeBg : `url("${activeBg}")`;
+     } else {
+       bgLayer.style.display = "none";
+     }
+   }
 
       const container = document.getElementById("seasonParticles");
       const currentThemeRendered = container.getAttribute("data-rendered-theme");
@@ -2109,6 +2110,7 @@
               <label>Click Map to Set Drop Pin (Lat: <span id="latDisp">${state.site.lat.toFixed(4)}</span>, Lng: <span id="lngDisp">${state.site.lng.toFixed(4)}</span>)</label>
               <div id="adminMap" class="map-box"></div>
             </div>
+            <div class="form-group"><label>Wallpaper (filename like wallpaper.jpg or image URL)</label><input type="text" id="siteWallpaper" class="form-control" value="${esc(state.site.wallpaper || '')}" placeholder="wallpaper.jpg or https://..." /></div>
             <input type="hidden" id="siteLat" value="${state.site.lat}" />
             <input type="hidden" id="siteLng" value="${state.site.lng}" />
             <button type="submit" class="btn btn-primary">Save Website &amp; Map</button>
@@ -2463,11 +2465,13 @@
         ...state.site,
         name: document.getElementById("siteName").value.trim(),
         defaultTheme: document.getElementById("siteDefaultTheme").value,
+        wallpaper: document.getElementById("siteWallpaper").value.trim(),
         tagline: document.getElementById("siteTagline").value.trim(),
         address: document.getElementById("siteAddr").value.trim(),
         lat: parseFloat(document.getElementById("siteLat").value),
         lng: parseFloat(document.getElementById("siteLng").value)
       };
+      localStorage.removeItem(USER_THEME_KEY);
       await dbSaveSite(updated);
       renderMainView();
       showToast("Website & Map saved!", "success");
